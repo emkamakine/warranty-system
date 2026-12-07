@@ -1,0 +1,9 @@
+{
+  "name": "EMKA Atölye Sipariş Takip",
+  "short_name": "EMKA Atölye",
+  "start_url": "/atolye.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "lang": "tr"
+}
