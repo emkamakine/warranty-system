@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMKA Atölye & Üretim Takip</title>
+  <link rel="manifest" href="manifest-atolye.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    button { cursor: pointer; font-family: inherit; }
+    input, select, textarea { font-family: inherit; }
+
+    /* Login */
+    #login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    }
+    .login-box {
+      background: #fff; width: 100%; max-width: 380px; border-radius: 14px; padding: 28px;
+      box-shadow: 0 20px 45px rgba(0,0,0,.25);
+    }
+    .login-box h1 { font-size: 20px; margin-bottom: 4px; color: var(--navy); }
+    .login-box p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 8px; border: 1px solid transparent; font-size: 13px; font-weight: 600; transition: .15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .w-full { width: 100%; }
+
+    /* Topbar */
+    .topbar {
+      background: var(--navy); color: #fff; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge { background: #2563eb; color: #fff; font-weight: 800; font-size: 13px; padding: 5px 9px; border-radius: 6px; }
+    .brand-title { font-size: 16px; font-weight: 700; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .role-pill { font-size: 12px; background: rgba(255,255,255,.12); padding: 5px 10px; border-radius: 999px; }
+
+    /* Container */
+    .container { max-width: 1440px; margin: 0 auto; padding: 16px 20px 40px; }
+
+    /* Tabs */
+    .tabs-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      background: #fff; border: 1px solid var(--border); color: #334155;
+      padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .tab .cnt { background: rgba(100,116,139,.15); padding: 1px 7px; border-radius: 999px; font-size: 11px; }
+    .tab.active .cnt { background: rgba(255,255,255,.22); color: #fff; }
+
+    /* Controls */
+    .controls {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .search-input { flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+    .control-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .select-sm { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: #fff; }
+    .view-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .view-btn { background: #fff; border: none; padding: 7px 11px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .view-btn.active { background: var(--navy); color: #fff; }
+
+    /* Status Badges */
+    .st { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+    .st-beklemede { background: #fef3c7; color: #92400e; }
+    .st-hazirlaniyor { background: #ede9fe; color: #5b21b6; }
+    .st-hazir { background: #dbeafe; color: #1d4ed8; }
+    .st-gonderildi { background: #dcfce7; color: #15803d; }
+    .st-tamamlandi { background: #166534; color: #fff; }
+    .st-iptal { background: #fee2e2; color: #b91c1c; }
+
+    .note-box { color: var(--danger); font-weight: 600; font-size: 12.5px; line-height: 1.35; }
+    .note-banner {
+      background: var(--danger-bg); border-left: 4px solid var(--danger); color: #991b1b;
+      padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    }
+    .summary-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;
+      padding: 3px 7px; font-size: 11.5px; color: #1e293b; display: inline-flex; gap: 4px; align-items: center;
+    }
+    .chip b { color: var(--navy); }
+    .serial-prog { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+    .due-urgent { color: var(--danger); font-weight: 700; }
+    .due-soon { color: var(--warn); font-weight: 700; }
+
+    /* Table View */
+    .table-wrap { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; }
+    th { text-align: left; font-size: 11.5px; text-transform: uppercase; color: var(--muted); background: #f8fafc; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; font-size: 13px; }
+    tbody tr { cursor: pointer; transition: background .12s; }
+    tbody tr:hover { background: #f8fafc; }
+    .cust-name { font-weight: 700; color: #1e3a8a; font-size: 13.5px; }
+    .date-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Grid & Gallery Views */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+    .order-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: .15s;
+    }
+    .order-card:hover { border-color: #94a3b8; box-shadow: 0 6px 18px rgba(15,23,42,.06); }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+    .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .g-thumb {
+      display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 8px; min-width: 170px;
+    }
+    .g-thumb img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: #e2e8f0; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50; overflow-y: auto;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 820px; max-height: 92vh; overflow-y: auto;
+      border-radius: 14px; box-shadow: 0 25px 50px rgba(0,0,0,.3); display: flex; flex-direction: column;
+    }
+    .modal-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; background: #fff; z-index: 2;
+    }
+    .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .modal-foot {
+      padding: 14px 20px; border-top: 1px solid var(--border); background: #f8fafc;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      position: sticky; bottom: 0;
+    }
+
+    .status-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+    .st-btn {
+      border: 1px solid var(--border); background: #fff; padding: 6px 11px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; opacity: .65;
+    }
+    .st-btn.selected { opacity: 1; border-width: 2px; border-color: var(--navy); transform: scale(1.02); }
+
+    .item-row {
+      display: grid; grid-template-columns: 64px 1fr 220px 90px; gap: 12px; align-items: center;
+      padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff;
+    }
+    .item-row img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; cursor: zoom-in; background: #f1f5f9; border: 1px solid var(--border); }
+    .item-serial { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-weight: 600; }
+    .ready-check { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .ready-check input { width: 18px; height: 18px; accent-color: var(--success); }
+
+    /* New Order Form Rows */
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .add-item-row { display: grid; grid-template-columns: 1fr 80px 40px; gap: 8px; margin-bottom: 8px; }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none;
+      align-items: center; justify-content: center; z-index: 100; padding: 20px; cursor: zoom-out;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 95%; max-height: 92vh; border-radius: 10px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: #fff;
+      padding: 11px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,.25); display: none; z-index: 120;
+    }
+    .empty { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 720px) {
+      .item-row { grid-template-columns: 56px 1fr; }
+      .form-grid-2 { grid-template-columns: 1fr; }
+      .container { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="login-screen">
+    <div class="login-box">
+      <h1>EMKA Atölye Takip</h1>
+      <p>Garanti sistemi hesabınızla giriş yapın.</p>
+      <div class="field">
+        <label>E-posta</label>
+        <input id="l-email" type="email" placeholder="atolye@emkakuyumculuk.com" />
+      </div>
+      <div class="field">
+        <label>Şifre</label>
+        <input id="l-pass" type="password" placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary w-full" onclick="doLogin()">Giriş Yap</button>
+      <div id="l-err" style="color:#dc2626;font-size:12px;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app" style="display:none;">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">EMKA</span>
+        <div>
+          <div class="brand-title">Atölye & Üretim Sipariş Takip</div>
+          <div class="brand-sub">Dijital Garanti Sistemi Entegreli</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="role-badge" class="role-pill">Ofis</span>
+        <button id="btn-new-order" class="btn btn-success btn-sm" onclick="openNewOrderModal()">+ Yeni Sipariş</button>
+        <button class="btn btn-outline btn-sm" onclick="loadAll()">Yenile</button>
+        <button class="btn btn-outline btn-sm" onclick="doLogout()">Çıkış</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- TABS -->
+      <div class="tabs-bar">
+        <div class="tabs" id="main-tabs"></div>
+        <div class="tabs" id="archive-tab-wrap"></div>
+      </div>
+
+      <!-- CONTROLS -->
+      <div class="controls">
+        <input id="search-box" class="search-input" placeholder="Firma, makine kodu (EK-7), seri no veya sipariş notu ara..." oninput="render()" />
+        <div class="control-right">
+          <select id="sort-select" class="select-sm" onchange="render()">
+            <option value="updated_desc">Sırala: Son Güncelleme</option>
+            <option value="order_desc">Sırala: Sipariş Tarihi (Yeni → Eski)</option>
+            <option value="order_asc">Sırala: Sipariş Tarihi (Eski → Yeni)</option>
+            <option value="delivery_asc">Sırala: Teslim Tarihi (Acil Üstte)</option>
+            <option value="status">Sırala: Duruma Göre</option>
+            <option value="customer_asc">Sırala: Firma Adı (A–Z)</option>
+          </select>
+          <div class="view-switch">
+            <button class="view-btn" data-v="list" onclick="setView('list')">Liste</button>
+            <button class="view-btn" data-v="grid" onclick="setView('grid')">Izgara</button>
+            <button class="view-btn" data-v="gallery" onclick="setView('gallery')">Galeri</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENT -->
+      <div id="content-area"></div>
+    </main>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div id="detail-modal" class="modal-bg" onclick="if(event.target===this) closeModal('detail-modal')">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="dm-title" style="font-size:18px;"></h2>
+          <div id="dm-meta" style="font-size:12px;color:#64748b;margin-top:3px;"></div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('detail-modal')">Kapat</button>
+      </div>
+      <div class="modal-body" id="dm-body"></div>
+      <div class="modal-foot" id="dm-foot"></div>
+    </div>
+  </div>
+
+  <!-- NEW ORDER MODAL -->
+  <div id="new-modal" class="modal-bg" onclick="if(event.target===this) closeModal('new-modal')">
+    <div class="modal" style="max-width:680px;">
+      <div class="modal-head">
+        <h2 style="font-size:17px;">Yeni Atölye Siparişi</h2>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('new-modal')">Kapat</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Müşteri / Firma Seçin</label>
+          <select id="no-customer"></select>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Sipariş Tarihi</label>
+            <input id="no-order-date" type="date" />
+          </div>
+          <div class="field">
+            <label>Teslim Tarihi (Opsiyonel)</label>
+            <input id="no-delivery-date" type="date" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Başlangıç Durumu</label>
+          <select id="no-status">
+            <option value="hazirlaniyor">HAZIRLANIYOR</option>
+            <option value="beklemede">BEKLEMEDE</option>
+            <option value="hazir">HAZIR</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sipariş Notu (Atölyede Kırmızı Vurgulu Görünür)</label>
+          <textarea id="no-note" rows="3" placeholder="Örn: KAFALAR BOMBELİ CAM OLACAK..."></textarea>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <label style="font-size:12px;font-weight:700;color:#334155;">Makineler / Parçalar (Adet kadar seri no satırı açılır)</label>
+            <button class="btn btn-outline btn-sm" onclick="addNewOrderItemRow()">+ Kalem Ekle</button>
+          </div>
+          <div id="no-items-container"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:12px;color:#64748b;">Kaydedildiğinde atölye ekranında anında görünür.</span>
+        <button class="btn btn-success" onclick="saveNewOrder()">Siparişi Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lb-img" src="" alt="Makine" />
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+  // =========================================================================
+  // 1) BURADAKİ 2 SATIRI admin.html DOSYANDAKİ BİLGİLERLE DEĞİŞTİR
+  // =========================================================================
+  const SUPABASE_URL = 'BURAYA_SUPABASE_URL_YAPISTIR';
+  const SUPABASE_ANON_KEY = 'BURAYA_SUPABASE_ANON_KEY_YAPISTIR';
+
+  // Atölye hesabı olarak açacağın e-posta adresleri (fiyat, silme ve garanti aktarımı gizlenir)
+  const WORKSHOP_EMAILS = ['atolye@emkakuyumculuk.com'];
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const STATUS_MAP = {
+    beklemede:    { label: 'BEKLEMEDE',    cls: 'st-beklemede',    order: 1 },
+    hazirlaniyor: { label: 'HAZIRLANIYOR', cls: 'st-hazirlaniyor', order: 2 },
+    hazir:        { label: 'HAZIR',        cls: 'st-hazir',        order: 3 },
+    gonderildi:   { label: 'GÖNDERİLDİ',   cls: 'st-gonderildi',   order: 4 },
+    tamamlandi:   { label: 'TAMAMLANDI',   cls: 'st-tamamlandi',   order: 5 },
+    iptal:        { label: 'İPTAL',        cls: 'st-iptal',        order: 6 }
+  };
+
+  let CURRENT_USER = null;
+  let IS_WORKSHOP = false;
+  let ORDERS = [];
+  let CUSTOMERS = [];
+  let PRODUCTS = [];
+  let ACTIVE_TAB = 'active';
+  let VIEW_MODE = localStorage.getItem('emka_atolye_view') || (window.innerWidth < 768 ? 'gallery' : 'list');
+  let CURRENT_ORDER_ID = null;
+
+  // AUTH
+  async function initAuth() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.user) onSignedIn(session.user);
+  }
+  async function doLogin() {
+    const email = document.getElementById('l-email').value.trim();
+    const password = document.getElementById('l-pass').value;
+    document.getElementById('l-err').textContent = '';
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { document.getElementById('l-err').textContent = 'Giriş başarısız: ' + error.message; return; }
+    onSignedIn(data.user);
+  }
+  async function doLogout() {
+    await sb.auth.signOut();
+    location.reload();
+  }
+  function onSignedIn(user) {
+    CURRENT_USER = user;
+    IS_WORKSHOP = WORKSHOP_EMAILS.map(e => e.toLowerCase()).includes((user.email || '').toLowerCase());
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('role-badge').textContent = IS_WORKSHOP ? 'Atölye / Usta' : 'Ofis / Admin';
+    document.getElementById('btn-new-order').style.display = IS_WORKSHOP ? 'none' : 'inline-flex';
+    updateViewButtons();
+    loadAll();
+  }
+
+  // DATA
+  async function loadAll() {
+    const [oRes, cRes, pRes] = await Promise.all([
+      sb.from('workshop_orders')
+        .select('*, customer:customers(id,name,country), sale:sales(id,sale_no,public_order_token), items:workshop_order_items(*, product:products(id,model,name_tr,photo_url,has_warranty))')
+        .order('updated_at', { ascending: false }),
+      sb.from('customers').select('id,name,country').order('name'),
+      sb.from('products').select('id,model,name_tr,photo_url,has_warranty').eq('is_active', true).order('model')
+    ]);
+    if (oRes.error) { showToast('Veri yüklenemedi: ' + oRes.error.message); return; }
+    ORDERS = oRes.data || [];
+    CUSTOMERS = cRes.data || [];
+    PRODUCTS = pRes.data || [];
+    render();
+    if (CURRENT_ORDER_ID) openDetail(CURRENT_ORDER_ID, true);
+  }
+
+  // HELPERS
+  function fmtDate(d) {
+    if (!d) return '—';
+    const dt = new Date(d);
+    if (isNaN(dt)) return d;
+    return dt.toLocaleDateString('tr-TR');
+  }
+  function fmtDateTime(d) {
+    if (!d) return '—';
+    const dt = new Date(d);
+    if (isNaN(dt)) return d;
+    return dt.toLocaleDateString('tr-TR') + ' ' + dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  function getCustomerName(o) {
+    return o.customer?.name || o.customer_name_fallback || 'İsimsiz Firma';
+  }
+  function getSummaryGroups(items) {
+    const map = {};
+    (items || []).forEach(it => {
+      const code = it.product?.model || '';
+      const name = it.product?.name_tr || it.custom_item_name || 'Özel Kalem';
+      const key = code + '|' + name;
+      if (!map[key]) map[key] = { code, name, count: 0, photo: it.product?.photo_url || '' };
+      map[key].count++;
+    });
+    return Object.values(map);
+  }
+  function getSerialProgress(items) {
+    const warranted = (items || []).filter(i => i.product && i.product.has_warranty !== false);
+    if (!warranted.length) return '';
+    const filled = warranted.filter(i => (i.serial_no || '').trim() !== '').length;
+    return `Seri No: ${filled}/${warranted.length}`;
+  }
+  function getDueClass(o) {
+    if (!o.delivery_date || o.is_archived || ['tamamlandi','iptal','gonderildi'].includes(o.status)) return '';
+    const diff = (new Date(o.delivery_date) - new Date().setHours(0,0,0,0)) / 86400000;
+    if (diff < 0) return 'due-urgent';
+    if (diff <= 2) return 'due-soon';
+    return '';
+  }
+
+  // TABS & FILTER
+  function renderTabs() {
+    const activeOrders = ORDERS.filter(o => !o.is_archived);
+    const archivedOrders = ORDERS.filter(o => o.is_archived);
+
+    const defs = [
+      { id: 'active',       label: 'Aktif Tümü',        cnt: activeOrders.length },
+      { id: 'beklemede',    label: 'Beklemede',         cnt: activeOrders.filter(o => o.status === 'beklemede').length },
+      { id: 'hazirlaniyor', label: 'Hazırlanıyor',      cnt: activeOrders.filter(o => o.status === 'hazirlaniyor').length },
+      { id: 'hazir',        label: 'Hazır',             cnt: activeOrders.filter(o => o.status === 'hazir').length },
+      { id: 'gonderildi',   label: 'Gönderildi',        cnt: activeOrders.filter(o => o.status === 'gonderildi').length },
+      { id: 'garanti',      label: 'Garantiye İşlendi', cnt: activeOrders.filter(o => !!o.sale_id).length }
+    ];
+    document.getElementById('main-tabs').innerHTML = defs.map(t =>
+      `<button class="tab ${ACTIVE_TAB===t.id?'active':''}" onclick="ACTIVE_TAB='${t.id}';render()">${t.label} <span class="cnt">${t.cnt}</span></button>`
+    ).join('');
+
+    document.getElementById('archive-tab-wrap').innerHTML =
+      `<button class="tab ${ACTIVE_TAB==='archive'?'active':''}" onclick="ACTIVE_TAB='archive';render()">Arşiv <span class="cnt">${archivedOrders.length}</span></button>`;
+  }
+
+  function getFilteredOrders() {
+    const q = (document.getElementById('search-box').value || '').toLowerCase().trim();
+    let list = ORDERS.filter(o => {
+      if (ACTIVE_TAB === 'archive') return o.is_archived;
+      if (o.is_archived) return false;
+      if (ACTIVE_TAB === 'active') return true;
+      if (ACTIVE_TAB === 'garanti') return !!o.sale_id;
+      return o.status === ACTIVE_TAB;
+    });
+
+    if (q) {
+      list = list.filter(o => {
+        const hay = [
+          getCustomerName(o), o.order_note, o.sale?.sale_no,
+          ...(o.items || []).map(i => `${i.product?.model || ''} ${i.product?.name_tr || ''} ${i.custom_item_name || ''} ${i.serial_no || ''}`)
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    const sort = document.getElementById('sort-select').value;
+    list.sort((a, b) => {
+      if (sort === 'updated_desc') return new Date(b.updated_at) - new Date(a.updated_at);
+      if (sort === 'order_desc') return new Date(b.order_date) - new Date(a.order_date);
+      if (sort === 'order_asc') return new Date(a.order_date) - new Date(b.order_date);
+      if (sort === 'delivery_asc') return (a.delivery_date || '9999-12-31').localeCompare(b.delivery_date || '9999-12-31');
+      if (sort === 'status') return (STATUS_MAP[a.status]?.order || 9) - (STATUS_MAP[b.status]?.order || 9);
+      if (sort === 'customer_asc') return getCustomerName(a).localeCompare(getCustomerName(b), 'tr');
+      return 0;
+    });
+    return list;
+  }
+
+  function setView(v) {
+    VIEW_MODE = v;
+    localStorage.setItem('emka_atolye_view', v);
+    updateViewButtons();
+    render();
+  }
+  function updateViewButtons() {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.v === VIEW_MODE));
+  }
+
+  // RENDER
+  function render() {
+    renderTabs();
+    const list = getFilteredOrders();
+    const area = document.getElementById('content-area');
+    if (!list.length) { area.innerHTML = `<div class="empty">Bu görünümde sipariş bulunamadı.</div>`; return; }
+
+    if (VIEW_MODE === 'list') {
+      area.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Firma Adı</th>
+                <th>Sipariş / Teslim</th>
+                <th>Sipariş Notu</th>
+                <th>Durum</th>
+                <th>Son Güncelleme</th>
+                <th>Özet</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(o => {
+                const st = STATUS_MAP[o.status] || { label: o.status, cls: '' };
+                const groups = getSummaryGroups(o.items);
+                const chips = groups.slice(0, 3).map(g =>
+                  `<span class="chip"><b>${g.count}x ${esc(g.code || '')}</b> ${esc(g.name.slice(0, 22))}</span>`
+                ).join('') + (groups.length > 3 ? `<span class="chip">+${groups.length - 3} kalem</span>` : '');
+                const prog = getSerialProgress(o.items);
+                return `
+                  <tr onclick="openDetail('${o.id}')">
+                    <td>
+                      <div class="cust-name">${esc(getCustomerName(o))}</div>
+                      ${o.sale ? `<div class="date-sub" style="color:#15803d;font-weight:700;">✓ ${esc(o.sale.sale_no)}</div>` : ''}
+                    </td>
+                    <td>
+                      <div>${fmtDate(o.order_date)}</div>
+                      <div class="date-sub ${getDueClass(o)}">Teslim: ${fmtDate(o.delivery_date)}</div>
+                    </td>
+                    <td style="max-width:300px;"><div class="note-box">${esc(o.order_note || '—')}</div></td>
+                    <td>
+                      <span class="st ${st.cls}">${st.label}</span>
+                      ${prog ? `<div class="serial-prog">${prog}</div>` : ''}
+                    </td>
+                    <td style="white-space:nowrap;font-size:12px;color:#475569;">${fmtDateTime(o.updated_at)}</td>
+                    <td style="max-width:320px;"><div class="summary-chips">${chips}</div></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else {
+      area.innerHTML = `<div class="cards-grid">${list.map(o => {
+        const st = STATUS_MAP[o.status] || { label: o.status, cls: '' };
+        const groups = getSummaryGroups(o.items);
+        const prog = getSerialProgress(o.items);
+        return `
+          <div class="order-card" onclick="openDetail('${o.id}')">
+            <div class="card-head">
+              <div>
+                <div class="cust-name">${esc(getCustomerName(o))}</div>
+                ${o.sale ? `<div class="date-sub" style="color:#15803d;font-weight:700;">✓ Garanti: ${esc(o.sale.sale_no)}</div>` : ''}
+              </div>
+              <span class="st ${st.cls}">${st.label}</span>
+            </div>
+            <div class="card-meta">
+              <span>Sipariş: ${fmtDate(o.order_date)}</span>
+              <span class="${getDueClass(o)}">Teslim: ${fmtDate(o.delivery_date)}</span>
+              <span>Güncelleme: ${fmtDateTime(o.updated_at)}</span>
+            </div>
+            ${o.order_note ? `<div class="note-banner">${esc(o.order_note)}</div>` : ''}
+            ${VIEW_MODE === 'gallery' ? `
+              <div class="gallery-thumbs">
+                ${groups.map(g => `
+                  <div class="g-thumb">
+                    <img src="${esc(g.photo || 'https://placehold.co/80x80?text=EMKA')}" />
+                    <div style="font-size:12px;"><b>${g.count}x ${esc(g.code)}</b><div style="color:#64748b;font-size:11px;">${esc(g.name.slice(0,22))}</div></div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="summary-chips">
+                ${groups.map(g => `<span class="chip"><b>${g.count}x ${esc(g.code)}</b> ${esc(g.name.slice(0,24))}</span>`).join('')}
+              </div>
+            `}
+            ${prog ? `<div class="serial-prog">${prog}</div>` : ''}
+          </div>`;
+      }).join('')}</div>`;
+    }
+  }
+
+  // DETAIL MODAL
+  function openDetail(orderId, silent = false) {
+    const o = ORDERS.find(x => x.id === orderId);
+    if (!o) return;
+    CURRENT_ORDER_ID = orderId;
+
+    document.getElementById('dm-title').textContent = getCustomerName(o);
+    document.getElementById('dm-meta').textContent =
+      `Sipariş: ${fmtDate(o.order_date)} • Teslim: ${fmtDate(o.delivery_date)} • Son Güncelleme: ${fmtDateTime(o.updated_at)}`;
+
+    const allowedStatuses = IS_WORKSHOP ? ['beklemede','hazirlaniyor','hazir'] : Object.keys(STATUS_MAP);
+    const items = (o.items || []).sort((a,b) => (a.sort_order||0) - (b.sort_order||0));
+
+    document.getElementById('dm-body').innerHTML = `
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Sipariş Durumu</div>
+        <div class="status-picker">
+          ${Object.entries(STATUS_MAP).map(([k, v]) => {
+            const disabled = !allowedStatuses.includes(k) ? 'disabled style="opacity:.35;cursor:not-allowed;"' : '';
+            return `<button class="st-btn ${v.cls} ${o.status===k?'selected':''}" ${disabled} onclick="updateStatus('${o.id}','${k}')">${v.label}</button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Sipariş Notu</div>
+        ${IS_WORKSHOP
+          ? `<div class="note-banner">${esc(o.order_note || 'Not yok.')}</div>`
+          : `<div style="display:flex;gap:8px;">
+               <textarea id="dm-note" rows="2" style="flex:1;padding:8px 10px;border:1px solid #fca5a5;border-radius:8px;background:#fef2f2;color:#991b1b;font-weight:600;">${esc(o.order_note || '')}</textarea>
+               <button class="btn btn-outline btn-sm" onclick="saveNote('${o.id}')">Notu Kaydet</button>
+             </div>`
+        }
+      </div>
+
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;">Makineler & Seri Numaraları (${items.length} kalem)</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${items.map((it, idx) => {
+            const photo = it.product?.photo_url || 'https://placehold.co/120x120?text=EMKA';
+            const title = it.product ? `${it.product.model ? it.product.model + ' — ' : ''}${it.product.name_tr}` : (it.custom_item_name || 'Özel Parça');
+            const isWarranted = it.product && it.product.has_warranty !== false;
+            return `
+              <div class="item-row">
+                <img src="${esc(photo)}" onclick="openLightbox('${esc(photo)}')" title="Büyütmek için tıkla" />
+                <div>
+                  <div style="font-weight:700;font-size:13.5px;">#${idx+1} ${esc(title)}</div>
+                  ${!isWarranted ? `<span style="font-size:11px;color:#64748b;background:#f1f5f9;padding:2px 6px;border-radius:4px;">Garantisiz / Sarf</span>` : ''}
+                </div>
+                <input class="item-serial" value="${esc(it.serial_no || '')}" placeholder="${isWarranted ? 'Seri No girin...' : 'Not / Seri (ops.)'}"
+                  onchange="updateItem('${it.id}', { serial_no: this.value })" />
+                <label class="ready-check">
+                  <input type="checkbox" ${it.is_ready ? 'checked' : ''} onchange="updateItem('${it.id}', { is_ready: this.checked })" />
+                  Hazır
+                </label>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    let footHtml = `<div style="font-size:12px;color:#64748b;">Seri no veya durum değiştiğinde otomatik kaydedilir.</div>`;
+    if (!IS_WORKSHOP) {
+      footHtml = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${o.sale
+            ? `<a class="btn btn-outline btn-sm" target="_blank" href="order.html?id=${esc(o.sale.public_order_token)}">✓ Garanti Belgesi (${esc(o.sale.sale_no)})</a>`
+            : `<button class="btn btn-success btn-sm" onclick="convertToWarranty('${o.id}')">Satış & Garanti Oluştur</button>`
+          }
+          <button class="btn btn-outline btn-sm" onclick="toggleArchive('${o.id}', ${!o.is_archived})">${o.is_archived ? 'Arşivden Çıkar' : 'Arşive Al'}</button>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Siparişi Sil</button>
+      `;
+    }
+    document.getElementById('dm-foot').innerHTML = footHtml;
+    if (!silent) document.getElementById('detail-modal').classList.add('open');
+  }
+
+  async function updateStatus(id, status) {
+    const { error } = await sb.from('workshop_orders').update({ status }).eq('id', id);
+    if (error) return showToast('Hata: ' + error.message);
+    showToast('Durum güncellendi.');
+    loadAll();
+  }
+  async function saveNote(id) {
+    const order_note = document.getElementById('dm-note').value;
+    const { error } = await sb.from('workshop_orders').update({ order_note }).eq('id', id);
+    if (error) return showToast('Hata: ' + error.message);
+    showToast('Sipariş notu kaydedildi.');
+    loadAll();
+  }
+  async function updateItem(itemId, patch) {
+    const { error } = await sb.from('workshop_order_items').update(patch).eq('id', itemId);
+    if (error) return showToast('Hata: ' + error.message);
+    showToast('Kaydedildi.');
+    loadAll();
+  }
+  async function toggleArchive(id, is_archived) {
+    const { error } = await sb.from('workshop_orders').update({ is_archived }).eq('id', id);
+    if (error) return showToast('Hata: ' + error.message);
+    showToast(is_archived ? 'Sipariş arşive alındı.' : 'Sipariş aktif listeye geri alındı.');
+    closeModal('detail-modal');
+    loadAll();
+  }
+  async function deleteOrder(id) {
+    if (!confirm('Bu atölye siparişini silmek istediğinize emin misiniz?')) return;
+    const { error } = await sb.from('workshop_orders').delete().eq('id', id);
+    if (error) return showToast('Hata: ' + error.message);
+    showToast('Sipariş silindi.');
+    closeModal('detail-modal');
+    loadAll();
+  }
+  async function convertToWarranty(id) {
+    if (!confirm('Bu siparişteki garantili makineler için bugünün tarihiyle Satış ve Garanti Belgeleri oluşturulsun mu?')) return;
+    const { data, error } = await sb.rpc('convert_workshop_order_to_sale', { p_order_id: id });
+    if (error) return showToast('Aktarım hatası: ' + error.message);
+    showToast(`Oluşturuldu: ${data.sale_no} (${data.warranty_count} garanti)`);
+    loadAll();
+  }
+
+  // NEW ORDER
+  function openNewOrderModal() {
+    document.getElementById('no-customer').innerHTML =
+      `<option value="">— Müşteri Seçin —</option>` +
+      CUSTOMERS.map(c => `<option value="${c.id}">${esc(c.name)} ${c.country ? '('+esc(c.country)+')' : ''}</option>`).join('');
+    document.getElementById('no-order-date').value = new Date().toISOString().slice(0,10);
+    document.getElementById('no-delivery-date').value = '';
+    document.getElementById('no-note').value = '';
+    document.getElementById('no-items-container').innerHTML = '';
+    addNewOrderItemRow();
+    document.getElementById('new-modal').classList.add('open');
+  }
+  function addNewOrderItemRow() {
+    const div = document.createElement('div');
+    div.className = 'add-item-row';
+    div.innerHTML = `
+      <select class="select-sm no-prod-sel">
+        <option value="">— Makine / Parça Seçin —</option>
+        ${PRODUCTS.map(p => `<option value="${p.id}">${esc(p.model ? p.model + ' — ' : '')}${esc(p.name_tr)}</option>`).join('')}
+      </select>
+      <input type="number" class="select-sm no-prod-qty" min="1" value="1" />
+      <button class="btn btn-outline btn-sm" onclick="this.parentElement.remove()">×</button>
+    `;
+    document.getElementById('no-items-container').appendChild(div);
+  }
+  async function saveNewOrder() {
+    const customer_id = document.getElementById('no-customer').value || null;
+    if (!customer_id) return showToast('Lütfen bir müşteri seçin.');
+    const order_date = document.getElementById('no-order-date').value || new Date().toISOString().slice(0,10);
+    const delivery_date = document.getElementById('no-delivery-date').value || null;
+    const status = document.getElementById('no-status').value;
+    const order_note = document.getElementById('no-note').value.trim();
+
+    const rows = [...document.querySelectorAll('#no-items-container .add-item-row')];
+    const itemsToInsert = [];
+    let sortIdx = 0;
+    rows.forEach(r => {
+      const pid = r.querySelector('.no-prod-sel').value;
+      const qty = Math.max(1, parseInt(r.querySelector('.no-prod-qty').value || '1', 10));
+      if (pid) {
+        for (let i = 0; i < qty; i++) {
+          itemsToInsert.push({ product_id: pid, sort_order: ++sortIdx });
+        }
+      }
+    });
+    if (!itemsToInsert.length) return showToast('En az bir makine/parça ekleyin.');
+
+    const { data: order, error } = await sb.from('workshop_orders')
+      .insert({ customer_id, order_date, delivery_date, status, order_note })
+      .select().single();
+    if (error) return showToast('Kayıt hatası: ' + error.message);
+
+    const { error: iErr } = await sb.from('workshop_order_items')
+      .insert(itemsToInsert.map(x => ({ ...x, workshop_order_id: order.id })));
+    if (iErr) return showToast('Kalem hatası: ' + iErr.message);
+
+    showToast('Sipariş oluşturuldu.');
+    closeModal('new-modal');
+    loadAll();
+  }
+
+  function openLightbox(src) {
+    document.getElementById('lb-img').src = src;
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    if (id === 'detail-modal') CURRENT_ORDER_ID = null;
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => t.style.display = 'none', 2600);
+  }
+
+  initAuth();
+</script>
+</body>
+</html>
