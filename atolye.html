@@ -45,7 +45,7 @@
     }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 14px; border-radius: 8px; border: 1px solid transparent; font-size: 13px; font-weight: 600; transition: .15s;
+      padding: 9px 14px; border-radius: 8px; border: 1px solid transparent; font-size: 13px; font-weight: 600; transition: .15s; text-decoration: none;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: #1d4ed8; }
@@ -98,17 +98,21 @@
 
     /* Status Badges */
     .st { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
-    .st-beklemede { background: #fef3c7; color: #92400e; }
-    .st-hazirlaniyor { background: #ede9fe; color: #5b21b6; }
-    .st-hazir { background: #dbeafe; color: #1d4ed8; }
-    .st-gonderildi { background: #dcfce7; color: #15803d; }
-    .st-tamamlandi { background: #166534 !important; color: #fff !important; }
-    .st-iptal { background: #fee2e2; color: #b91c1c; }
+    .st-beklemede { background: #fef3c7 !important; color: #92400e !important; }
+    .st-hazirlaniyor { background: #ede9fe !important; color: #5b21b6 !important; }
+    .st-hazir { background: #dbeafe !important; color: #1d4ed8 !important; }
+    .st-gonderildi { background: #dcfce7 !important; color: #15803d !important; }
+    .st-tamamlandi { background: #166534 !important; color: #ffffff !important; }
+    .st-iptal { background: #fee2e2 !important; color: #b91c1c !important; }
 
     .note-box { color: var(--danger); font-weight: 600; font-size: 12.5px; line-height: 1.35; }
     .note-banner {
       background: var(--danger-bg); border-left: 4px solid var(--danger); color: #991b1b;
       padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    }
+    .lock-banner {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      padding: 9px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
     }
     .summary-chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip {
@@ -169,10 +173,10 @@
 
     .status-picker { display: flex; flex-wrap: wrap; gap: 6px; }
     .st-btn {
-      border: 1px solid var(--border); background: #fff; padding: 6px 11px; border-radius: 8px;
-      font-size: 12px; font-weight: 700; opacity: .65;
+      border: 1px solid var(--border); padding: 6px 11px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; opacity: .7;
     }
-    .st-btn.selected { opacity: 1; border-width: 2px; border-color: var(--navy); transform: scale(1.02); }
+    .st-btn.selected { opacity: 1; border: 2px solid var(--navy); transform: scale(1.02); }
 
     .item-row {
       display: grid; grid-template-columns: 64px 1fr 220px 90px; gap: 12px; align-items: center;
@@ -180,12 +184,18 @@
     }
     .item-row img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; cursor: zoom-in; background: #f1f5f9; border: 1px solid var(--border); }
     .item-serial { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-weight: 600; }
+    .item-serial:disabled { background: #f1f5f9; color: #475569; cursor: not-allowed; }
     .ready-check { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .ready-check input { width: 18px; height: 18px; accent-color: var(--success); }
 
-    /* New Order Form Rows */
+    /* New Order Form & Quick Customer */
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .add-item-row { display: grid; grid-template-columns: 1fr 80px 40px; gap: 8px; margin-bottom: 8px; }
+    .quick-cust-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-top: 8px;
+      display: none; flex-direction: column; gap: 10px;
+    }
+    .quick-cust-box.open { display: flex; }
 
     /* Lightbox */
     #lightbox {
@@ -303,9 +313,30 @@
       </div>
       <div class="modal-body">
         <div class="field">
-          <label>Müşteri / Firma Seçin</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <label style="margin:0;">Müşteri / Firma Seçin</label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleQuickCustomer()">+ Yeni Müşteri Ekle</button>
+          </div>
           <select id="no-customer"></select>
+
+          <!-- Hızlı Müşteri Ekleme (Ana Garanti Tablosuna Kaydeder) -->
+          <div id="quick-cust-box" class="quick-cust-box">
+            <div style="font-size:12px;font-weight:700;color:#0f172a;">Yeni Müşteri (Ana Garanti Sistemine Eklenir)</div>
+            <div class="form-grid-2">
+              <input id="qc-name" class="select-sm" placeholder="Firma / Müşteri Adı *" />
+              <input id="qc-country" class="select-sm" placeholder="Ülke (Örn: Türkiye, Katar)" value="Türkiye" />
+            </div>
+            <div class="form-grid-2">
+              <input id="qc-city" class="select-sm" placeholder="Şehir (Opsiyonel)" />
+              <input id="qc-phone" class="select-sm" placeholder="Telefon (Opsiyonel)" />
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleQuickCustomer(false)">Vazgeç</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveQuickCustomer()">Müşteriyi Kaydet & Seç</button>
+            </div>
+          </div>
         </div>
+
         <div class="form-grid-2">
           <div class="field">
             <label>Sipariş Tarihi</label>
@@ -351,13 +382,10 @@
   <div id="toast" class="toast"></div>
 
 <script>
-  // =========================================================================
-  // 1) BURADAKİ 2 SATIRI admin.html DOSYANDAKİ BİLGİLERLE DEĞİŞTİR
-  // =========================================================================
   const SUPABASE_URL = 'https://obbxxkzmnujtozxczgfm.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_xY037ZoljAKp_mPOKh6HJA_ZCYfcuxc';
+  const SUPABASE_ANON_KEY = 'sb_publishable_xY037ZoljAKp_mPOKh6HJA_ZCYfcuxc';
 
-  // Atölye hesabı olarak açacağın e-posta adresleri (fiyat, silme ve garanti aktarımı gizlenir)
+  // Atölye hesabı e-posta adresleri (fiyat, silme, müşteri ekleme ve garanti aktarımı gizlenir)
   const WORKSHOP_EMAILS = ['atolye@emkakuyumculuk.com'];
 
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -630,6 +658,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xY037ZoljAKp_mPOKh6HJA_ZCYfcuxc';
     const o = ORDERS.find(x => x.id === orderId);
     if (!o) return;
     CURRENT_ORDER_ID = orderId;
+    const isLocked = !!o.sale_id;
 
     document.getElementById('dm-title').textContent = getCustomerName(o);
     document.getElementById('dm-meta').textContent =
@@ -660,6 +689,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xY037ZoljAKp_mPOKh6HJA_ZCYfcuxc';
         }
       </div>
 
+      ${isLocked ? `
+        <div class="lock-banner">
+          🔒 Bu sipariş garanti sistemine aktarıldığı için (${esc(o.sale?.sale_no || '')}) seri numaraları kilitlenmiştir.
+          Hatalı seri no düzeltmesi gerekiyorsa <b>Ana Garanti Paneli → Garanti Kayıtları</b> üzerinden güncelleyin.
+        </div>
+      ` : ''}
+
       <div>
         <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;">Makineler & Seri Numaraları (${items.length} kalem)</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
@@ -674,10 +710,10 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xY037ZoljAKp_mPOKh6HJA_ZCYfcuxc';
                   <div style="font-weight:700;font-size:13.5px;">#${idx+1} ${esc(title)}</div>
                   ${!isWarranted ? `<span style="font-size:11px;color:#64748b;background:#f1f5f9;padding:2px 6px;border-radius:4px;">Garantisiz / Sarf</span>` : ''}
                 </div>
-                <input class="item-serial" value="${esc(it.serial_no || '')}" placeholder="${isWarranted ? 'Seri No girin...' : 'Not / Seri (ops.)'}"
+                <input class="item-serial" ${isLocked ? 'disabled' : ''} value="${esc(it.serial_no || '')}" placeholder="${isWarranted ? 'Seri No girin...' : 'Not / Seri (ops.)'}"
                   onchange="updateItem('${it.id}', { serial_no: this.value })" />
                 <label class="ready-check">
-                  <input type="checkbox" ${it.is_ready ? 'checked' : ''} onchange="updateItem('${it.id}', { is_ready: this.checked })" />
+                  <input type="checkbox" ${isLocked ? 'disabled' : ''} ${it.is_ready ? 'checked' : ''} onchange="updateItem('${it.id}', { is_ready: this.checked })" />
                   Hazır
                 </label>
               </div>`;
@@ -745,11 +781,45 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xY037ZoljAKp_mPOKh6HJA_ZCYfcuxc';
     loadAll();
   }
 
-  // NEW ORDER
-  function openNewOrderModal() {
+  // NEW ORDER & QUICK CUSTOMER
+  function renderCustomerDropdown(selectedId = '') {
     document.getElementById('no-customer').innerHTML =
       `<option value="">— Müşteri Seçin —</option>` +
-      CUSTOMERS.map(c => `<option value="${c.id}">${esc(c.name)} ${c.country ? '('+esc(c.country)+')' : ''}</option>`).join('');
+      CUSTOMERS.map(c => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${esc(c.name)} ${c.country ? '('+esc(c.country)+')' : ''}</option>`).join('');
+  }
+  function toggleQuickCustomer(force) {
+    const box = document.getElementById('quick-cust-box');
+    const willOpen = typeof force === 'boolean' ? force : !box.classList.contains('open');
+    box.classList.toggle('open', willOpen);
+    if (willOpen) document.getElementById('qc-name').focus();
+  }
+  async function saveQuickCustomer() {
+    const name = document.getElementById('qc-name').value.trim();
+    const country = document.getElementById('qc-country').value.trim() || 'Türkiye';
+    const city = document.getElementById('qc-city').value.trim();
+    const phone = document.getElementById('qc-phone').value.trim();
+    if (!name) return showToast('Lütfen müşteri/firma adını yazın.');
+
+    const { data, error } = await sb.from('customers')
+      .insert({ name, country, city, phone })
+      .select('id,name,country')
+      .single();
+    if (error) return showToast('Müşteri eklenemedi: ' + error.message);
+
+    CUSTOMERS.push(data);
+    CUSTOMERS.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+    renderCustomerDropdown(data.id);
+
+    document.getElementById('qc-name').value = '';
+    document.getElementById('qc-city').value = '';
+    document.getElementById('qc-phone').value = '';
+    toggleQuickCustomer(false);
+    showToast('Müşteri eklendi ve seçildi.');
+  }
+
+  function openNewOrderModal() {
+    renderCustomerDropdown();
+    toggleQuickCustomer(false);
     document.getElementById('no-order-date').value = new Date().toISOString().slice(0,10);
     document.getElementById('no-delivery-date').value = '';
     document.getElementById('no-note').value = '';
