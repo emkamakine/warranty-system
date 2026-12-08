@@ -53,6 +53,7 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-danger:hover { background: #b91c1c; }
     .btn-warn { background: #f59e0b; color: #fff; }
+    .btn-warn:hover { background: #d97706; }
     .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
     .btn-outline:hover { background: #f8fafc; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
@@ -97,7 +98,7 @@
     .view-btn { background: #fff; border: none; padding: 7px 11px; font-size: 12px; font-weight: 600; color: var(--muted); }
     .view-btn.active { background: var(--navy); color: #fff; }
 
-    /* Status & Due Badges */
+    /* Status, Due & Material Badges */
     .st { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
     .st-beklemede { background: #fef3c7 !important; color: #92400e !important; }
     .st-hazirlaniyor { background: #ede9fe !important; color: #5b21b6 !important; }
@@ -113,6 +114,14 @@
     .due-overdue { background: #dc2626; color: #fff; }
     .due-today { background: #ea580c; color: #fff; }
     .due-soon { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+
+    .mat-badge {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 7px;
+      border-radius: 5px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .mat-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .mat-pending { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .mat-missing { background: #dc2626; color: #fff; }
 
     .sale-cancelled-pill {
       display: inline-block; margin-top: 3px; background: #fee2e2; color: #b91c1c;
@@ -179,7 +188,7 @@
     }
     .modal-head {
       padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; background: #fff; z-index: 5;
+      position: sticky; top: 0; background: #fff; z-index: 5; gap: 10px;
     }
     .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
     .modal-foot {
@@ -219,6 +228,23 @@
       display: grid; grid-template-columns: 1fr 76px auto; gap: 8px; align-items: start;
       background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 10px; margin-top: 8px;
     }
+
+    /* Materials Bar & Modal */
+    .mat-trigger-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 14px;
+    }
+    .mat-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff;
+    }
+    .mat-row.st-received { background: #f0fdf4; border-color: #86efac; }
+    .mat-row.st-missing { background: #fef2f2; border-color: #fca5a5; }
+    .mat-title { font-size: 13.5px; font-weight: 700; color: var(--navy); }
+    .mat-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .mat-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mat-input-bar { display: flex; gap: 8px; }
+    .mat-input-bar input { flex: 1; padding: 10px 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 13.5px; }
 
     /* Searchable Picker */
     .sp-wrap { position: relative; width: 100%; }
@@ -308,7 +334,7 @@
       </div>
 
       <div class="controls">
-        <input id="search-box" class="search-input" placeholder="Firma, makine kodu (EK-7), seri no veya sipariş notu ara..." oninput="render()" />
+        <input id="search-box" class="search-input" placeholder="Firma, makine kodu (EK-7), seri no, malzeme veya sipariş notu ara..." oninput="render()" />
         <div class="control-right">
           <select id="sort-select" class="select-sm" onchange="render()">
             <option value="updated_desc">Sırala: Son Güncelleme</option>
@@ -330,8 +356,8 @@
     </main>
   </div>
 
-  <!-- DETAIL MODAL -->
-  <div id="detail-modal" class="modal-bg" onclick="if(event.target===this) closeModal('detail-modal')">
+  <!-- DETAIL MODAL (Boş alana tıklayınca kapanmaz) -->
+  <div id="detail-modal" class="modal-bg">
     <div class="modal">
       <div class="modal-head">
         <div>
@@ -345,8 +371,26 @@
     </div>
   </div>
 
-  <!-- NEW ORDER MODAL -->
-  <div id="new-modal" class="modal-bg" onclick="if(event.target===this) closeModal('new-modal')">
+  <!-- MATERIALS MODAL (Boş alana tıklayınca kapanmaz) -->
+  <div id="materials-modal" class="modal-bg" style="z-index:65;">
+    <div class="modal" style="max-width:680px;">
+      <div class="modal-head">
+        <div>
+          <h2 style="font-size:17px;">Gönderilen Malzemeler & Teslim Onayı</h2>
+          <div id="mm-sub" style="font-size:12px;color:#64748b;margin-top:2px;"></div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('materials-modal')">Kapat</button>
+      </div>
+      <div class="modal-body" id="mm-body"></div>
+      <div class="modal-foot">
+        <span style="font-size:12px;color:#64748b;">Onay ve gönderim saatleri otomatik kaydedilir.</span>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('materials-modal')">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW ORDER MODAL (Boş alana tıklayınca kapanmaz) -->
+  <div id="new-modal" class="modal-bg">
     <div class="modal" style="max-width:700px;">
       <div class="modal-head">
         <h2 style="font-size:17px;">Yeni Atölye Siparişi</h2>
@@ -379,8 +423,8 @@
           </select>
         </div>
         <div class="field">
-          <label>Sipariş Notu (Sarf malzemeleri ve özel istekler — atölyede kırmızı görünür)</label>
-          <textarea id="no-note" rows="3" placeholder="Örn: KAFALAR BOMBELİ CAM OLACAK, 5 ADET PETEK EKLENECEK..."></textarea>
+          <label>Sipariş Notu (Üretim talimatı — atölyede kırmızı görünür)</label>
+          <textarea id="no-note" rows="3" placeholder="Örn: KAFALAR BOMBELİ CAM OLACAK, 220V ÖZEL KABLO..."></textarea>
         </div>
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -391,14 +435,14 @@
         </div>
       </div>
       <div class="modal-foot">
-        <span style="font-size:12px;color:#64748b;">Kaydedildiğinde atölye ekranında anında görünür.</span>
+        <span style="font-size:12px;color:#64748b;">Kaydedildikten sonra detaydan Gönderilen Malzemeler eklenebilir.</span>
         <button class="btn btn-success" onclick="saveNewOrder()">Siparişi Kaydet</button>
       </div>
     </div>
   </div>
 
-  <!-- FULL 12-FIELD NEW CUSTOMER MODAL (Same as admin.html) -->
-  <div id="cust-modal" class="modal-bg" style="z-index:70;" onclick="if(event.target===this) closeModal('cust-modal')">
+  <!-- FULL 12-FIELD NEW CUSTOMER MODAL (Boş alana tıklayınca kapanmaz) -->
+  <div id="cust-modal" class="modal-bg" style="z-index:75;">
     <div class="modal" style="max-width:620px;">
       <div class="modal-head">
         <h2 style="font-size:17px;">Yeni Müşteri (Ana Garanti Sistemi)</h2>
@@ -477,9 +521,9 @@
   let ACTIVE_TAB = 'active';
   let VIEW_MODE = localStorage.getItem('emka_atolye_view') || (window.innerWidth < 768 ? 'gallery' : 'list');
   let CURRENT_ORDER_ID = null;
+  let CURRENT_MATERIALS_ORDER_ID = null;
   let CUST_MODAL_TARGET = 'new-order';
 
-  // Close open search pickers on outside click
   document.addEventListener('click', e => {
     if (!e.target.closest('.sp-wrap')) {
       document.querySelectorAll('.sp-list.open').forEach(el => el.classList.remove('open'));
@@ -518,7 +562,7 @@
   async function loadAll() {
     const [oRes, cRes, pRes] = await Promise.all([
       sb.from('workshop_orders')
-        .select('*, customer:customers(id,name,country), sale:sales(id,sale_no,public_order_token,status), items:workshop_order_items(*, product:products(id,model,name_tr,photo_url,has_warranty))')
+        .select('*, customer:customers(id,name,country,public_token), sale:sales(id,sale_no,public_order_token,status), items:workshop_order_items(*, product:products(id,model,name_tr,photo_url,has_warranty))')
         .order('updated_at', { ascending: false }),
       sb.from('customers').select('*').order('name'),
       sb.from('products').select('id,model,name_tr,photo_url,has_warranty').eq('is_active', true).order('model')
@@ -530,6 +574,7 @@
     PRODUCTS = pRes.data || [];
     render();
     if (CURRENT_ORDER_ID) openDetail(CURRENT_ORDER_ID, true);
+    if (CURRENT_MATERIALS_ORDER_ID) openMaterialsModal(CURRENT_MATERIALS_ORDER_ID, true);
   }
 
   // HELPERS
@@ -545,12 +590,40 @@
     if (isNaN(dt)) return d;
     return dt.toLocaleDateString('tr-TR') + ' ' + dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   }
+  function fmtShortTime(d) {
+    if (!d) return '';
+    const dt = new Date(d);
+    if (isNaN(dt)) return '';
+    const dd = String(dt.getDate()).padStart(2, '0');
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const hh = String(dt.getHours()).padStart(2, '0');
+    const mi = String(dt.getMinutes()).padStart(2, '0');
+    return `${dd}.${mm} ${hh}:${mi}`;
+  }
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
   function trLower(s) { return String(s || '').toLocaleLowerCase('tr'); }
   function getCustomerName(o) { return o.customer?.name || o.customer_name_fallback || 'İsimsiz Firma'; }
   function isSaleCancelled(o) { return !!(o.sale && o.sale.status && o.sale.status !== 'active'); }
+  function getMaterials(o) { return Array.isArray(o?.sent_materials) ? o.sent_materials : []; }
+
+  function getMaterialsStats(o) {
+    const list = getMaterials(o);
+    const total = list.length;
+    const received = list.filter(m => m.status === 'received').length;
+    const missing = list.filter(m => m.status === 'missing').length;
+    const pending = list.filter(m => m.status !== 'received' && m.status !== 'missing').length;
+    return { total, received, missing, pending, unconfirmed: pending + missing };
+  }
+
+  function getMaterialsBadgeHtml(o) {
+    const s = getMaterialsStats(o);
+    if (!s.total) return '';
+    if (s.missing > 0) return `<span class="mat-badge mat-missing">Malzeme: ${s.missing} Eksik!</span>`;
+    if (s.pending > 0) return `<span class="mat-badge mat-pending">Malzeme: ${s.received}/${s.total}</span>`;
+    return `<span class="mat-badge mat-ok">Malzeme: ${s.total}/${s.total} ✓</span>`;
+  }
 
   function getDueBadgeHtml(o) {
     if (!o.delivery_date || o.is_archived || ['tamamlandi','iptal','gonderildi'].includes(o.status)) return '';
@@ -584,7 +657,7 @@
     return (order.items || []).filter(i => i.product && i.product.has_warranty !== false && !(i.serial_no || '').trim());
   }
 
-  // SEARCHABLE PICKER COMPONENT
+  // SEARCHABLE PICKER
   function mountSearchPicker(containerEl, { type, selectedId = '', placeholder = 'Ara ve seç...', onSelect = null }) {
     const items = type === 'customer'
       ? CUSTOMERS.map(c => ({
@@ -614,10 +687,7 @@
     function drawList(q) {
       const nq = trLower(q).trim();
       const filtered = nq ? items.filter(x => x.search.includes(nq)) : items;
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="sp-empty">Sonuç bulunamadı.</div>`;
-        return;
-      }
+      if (!filtered.length) { listEl.innerHTML = `<div class="sp-empty">Sonuç bulunamadı.</div>`; return; }
       listEl.innerHTML = filtered.slice(0, 60).map(x => `
         <div class="sp-opt" data-id="${esc(x.id)}">
           ${x.photo ? `<img src="${esc(x.photo)}" />` : ''}
@@ -683,6 +753,7 @@
       list = list.filter(o => {
         const hay = trLower([
           getCustomerName(o), o.order_note, o.sale?.sale_no,
+          ...getMaterials(o).map(m => m.text || ''),
           ...(o.items || []).map(i => `${i.product?.model || ''} ${i.product?.name_tr || ''} ${i.custom_item_name || ''} ${i.serial_no || ''}`)
         ].join(' '));
         return hay.includes(q);
@@ -759,6 +830,7 @@
                     <td>
                       <span class="st ${st.cls}">${st.label}</span>
                       ${prog ? `<div class="serial-prog">${prog}</div>` : ''}
+                      <div>${getMaterialsBadgeHtml(o)}</div>
                     </td>
                     <td style="white-space:nowrap;font-size:12px;color:#475569;">${fmtDateTime(o.updated_at)}</td>
                     <td style="max-width:320px;"><div class="summary-chips">${chips}</div></td>
@@ -806,7 +878,10 @@
                 ${groups.map(g => `<span class="chip"><b>${g.count}x ${esc(g.code)}</b> ${esc(g.name.slice(0,24))}</span>`).join('')}
               </div>
             `}
-            ${prog ? `<div class="serial-prog">${prog}</div>` : ''}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              ${prog ? `<div class="serial-prog" style="margin:0;">${prog}</div>` : '<span></span>'}
+              ${getMaterialsBadgeHtml(o)}
+            </div>
           </div>`;
       }).join('')}</div>`;
     }
@@ -820,6 +895,7 @@
     const isLocked = !!o.sale_id;
     const cancelled = isSaleCancelled(o);
     const canOfficeEdit = !IS_WORKSHOP && !isLocked;
+    const ms = getMaterialsStats(o);
 
     document.getElementById('dm-title').innerHTML = `${esc(getCustomerName(o))} ${getDueBadgeHtml(o)}`;
     document.getElementById('dm-meta').textContent =
@@ -827,6 +903,21 @@
 
     const allowedStatuses = IS_WORKSHOP ? ['beklemede','hazirlaniyor','hazir'] : Object.keys(STATUS_MAP);
     const items = (o.items || []).sort((a,b) => (a.sort_order||0) - (b.sort_order||0));
+
+    let matBtnCls = 'btn-outline';
+    let matSummaryText = 'Henüz malzeme eklenmedi.';
+    if (ms.total > 0) {
+      if (ms.missing > 0) {
+        matBtnCls = 'btn-danger';
+        matSummaryText = `${ms.received}/${ms.total} teslim alındı • ${ms.missing} EKSİK bildirildi!`;
+      } else if (ms.pending > 0) {
+        matBtnCls = 'btn-warn';
+        matSummaryText = `${ms.received}/${ms.total} teslim alındı • ${ms.pending} onay bekliyor.`;
+      } else {
+        matBtnCls = 'btn-success';
+        matSummaryText = `Gönderilen ${ms.total} malzemenin tamamı teslim alındı.`;
+      }
+    }
 
     document.getElementById('dm-body').innerHTML = `
       <div>
@@ -837,6 +928,17 @@
             return `<button class="st-btn ${v.cls} ${o.status===k?'selected':''}" ${disabled} onclick="updateStatus('${o.id}','${k}')">${v.label}</button>`;
           }).join('')}
         </div>
+      </div>
+
+      <!-- GÖNDERİLEN MALZEMELER ÇUBUĞU -->
+      <div class="mat-trigger-bar">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#0f172a;">Mağazadan Gönderilen Sarf / Ek Malzemeler</div>
+          <div style="font-size:12px;color:#475569;margin-top:2px;">${esc(matSummaryText)}</div>
+        </div>
+        <button class="btn ${matBtnCls} btn-sm" onclick="openMaterialsModal('${o.id}')">
+          Malzemeleri Aç (${ms.received}/${ms.total})
+        </button>
       </div>
 
       ${canOfficeEdit ? `
@@ -930,12 +1032,14 @@
 
     let footHtml = `<div style="font-size:12px;color:#64748b;">Seri no veya durum değiştiğinde otomatik kaydedilir.</div>`;
     if (!IS_WORKSHOP) {
+      const cariToken = o.customer?.public_token || '';
       footHtml = `
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${o.sale && !cancelled
             ? `<a class="btn btn-outline btn-sm" target="_blank" href="order.html?id=${esc(o.sale.public_order_token)}">✓ Garanti Belgesi (${esc(o.sale.sale_no)})</a>`
             : (!isLocked ? `<button class="btn btn-success btn-sm" onclick="convertToWarranty('${o.id}')">Satış & Garanti Oluştur</button>` : '')
           }
+          ${cariToken ? `<button class="btn btn-primary btn-sm" onclick="copyCariLink('${esc(cariToken)}')">Cari Linkini Kopyala</button>` : ''}
           <button class="btn btn-outline btn-sm" onclick="toggleArchive('${o.id}', ${!o.is_archived})">${o.is_archived ? 'Arşivden Çıkar' : 'Arşive Al'}</button>
         </div>
         <button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Siparişi Sil</button>
@@ -943,6 +1047,134 @@
     }
     document.getElementById('dm-foot').innerHTML = footHtml;
     if (!silent) document.getElementById('detail-modal').classList.add('open');
+  }
+
+  // MATERIALS MODAL
+  function openMaterialsModal(orderId, silent = false) {
+    const o = ORDERS.find(x => x.id === orderId);
+    if (!o) return;
+    CURRENT_MATERIALS_ORDER_ID = orderId;
+    const list = getMaterials(o);
+    const ms = getMaterialsStats(o);
+
+    document.getElementById('mm-sub').textContent = `${getCustomerName(o)} • Toplam: ${ms.total} • Teslim Alınan: ${ms.received}${ms.missing ? ' • Eksik: ' + ms.missing : ''}`;
+
+    const addBarHtml = !IS_WORKSHOP ? `
+      <div class="mat-input-bar">
+        <input id="mm-new-input" type="text" placeholder="Gönderilen malzemeyi yazıp Enter'a basın (Örn: 5 adet petek, 2 kutu cila...)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addMaterialItem('${o.id}'); }" />
+        <button class="btn btn-primary btn-sm" onclick="addMaterialItem('${o.id}')">+ Ekle</button>
+      </div>
+    ` : `<div style="font-size:12.5px;color:#475569;background:#f8fafc;padding:9px 12px;border-radius:8px;border:1px solid var(--border);">Mağazadan gelen malzemeleri kontrol edip <b>Teslim Aldım</b> veya <b>Eksik / Gelmedi</b> olarak işaretleyin. Teslim alınan satırlar geri alınamaz.</div>`;
+
+    const rowsHtml = !list.length
+      ? `<div class="empty" style="padding:28px 10px;">Bu sipariş için henüz gönderilen malzeme yazılmamış.</div>`
+      : list.map(m => {
+          const stCls = m.status === 'received' ? 'st-received' : (m.status === 'missing' ? 'st-missing' : '');
+          let statusLine = `Gönderildi: ${fmtShortTime(m.sent_at)}`;
+          if (m.status === 'received') statusLine += ` • <b style="color:#15803d;">Teslim Alındı: ${fmtShortTime(m.action_at)}</b>`;
+          if (m.status === 'missing') statusLine += ` • <b style="color:#dc2626;">Eksik / Gelmedi: ${fmtShortTime(m.action_at)}</b>`;
+
+          let actionBtns = '';
+          if (m.status === 'received') {
+            actionBtns = `<span style="font-size:12px;font-weight:700;color:#15803d;">✓ Teslim Alındı</span>`;
+            if (!IS_WORKSHOP) {
+              actionBtns += ` <button class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="setMaterialStatus('${o.id}','${m.id}','pending')">Sıfırla</button>`;
+              actionBtns += ` <button class="btn btn-outline btn-sm" style="color:#dc2626;padding:4px 8px;font-size:11px;" onclick="deleteMaterialItem('${o.id}','${m.id}')">Sil</button>`;
+            }
+          } else if (m.status === 'missing') {
+            actionBtns = `<button class="btn btn-success btn-sm" onclick="setMaterialStatus('${o.id}','${m.id}','received')">Teslim Aldım</button>`;
+            if (!IS_WORKSHOP) {
+              actionBtns += ` <button class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="setMaterialStatus('${o.id}','${m.id}','pending')">Tekrar Gönderildi</button>`;
+              actionBtns += ` <button class="btn btn-outline btn-sm" style="color:#dc2626;padding:4px 8px;font-size:11px;" onclick="deleteMaterialItem('${o.id}','${m.id}')">Sil</button>`;
+            }
+          } else {
+            actionBtns = `
+              <button class="btn btn-success btn-sm" onclick="setMaterialStatus('${o.id}','${m.id}','received')">✓ Teslim Aldım</button>
+              <button class="btn btn-danger btn-sm" onclick="setMaterialStatus('${o.id}','${m.id}','missing')">Eksik / Gelmedi</button>
+            `;
+            if (!IS_WORKSHOP) {
+              actionBtns += ` <button class="btn btn-outline btn-sm" style="color:#dc2626;padding:4px 8px;font-size:11px;" onclick="deleteMaterialItem('${o.id}','${m.id}')">Sil</button>`;
+            }
+          }
+
+          return `
+            <div class="mat-row ${stCls}">
+              <div style="flex:1;min-width:200px;">
+                <div class="mat-title">${esc(m.text)}</div>
+                <div class="mat-meta">${statusLine}</div>
+              </div>
+              <div class="mat-actions">${actionBtns}</div>
+            </div>
+          `;
+        }).join('');
+
+    document.getElementById('mm-body').innerHTML = `${addBarHtml}<div style="display:flex;flex-direction:column;gap:8px;">${rowsHtml}</div>`;
+    if (!silent) document.getElementById('materials-modal').classList.add('open');
+    if (!IS_WORKSHOP) {
+      const inp = document.getElementById('mm-new-input');
+      if (inp) inp.focus();
+    }
+  }
+
+  async function saveMaterialsList(orderId, newList, toastMsg) {
+    const { error } = await sb.from('workshop_orders').update({ sent_materials: newList }).eq('id', orderId);
+    if (error) return showToast('Kaydedilemedi: ' + error.message);
+    if (toastMsg) showToast(toastMsg);
+    await loadAll();
+  }
+
+  async function addMaterialItem(orderId) {
+    const inp = document.getElementById('mm-new-input');
+    const text = (inp?.value || '').trim();
+    if (!text) return;
+    const o = ORDERS.find(x => x.id === orderId);
+    const list = [...getMaterials(o)];
+    list.push({
+      id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      text,
+      sent_at: new Date().toISOString(),
+      sent_by: CURRENT_USER?.email || '',
+      status: 'pending',
+      action_at: null,
+      action_by: null
+    });
+    inp.value = '';
+    await saveMaterialsList(orderId, list, 'Malzeme eklendi.');
+  }
+
+  async function setMaterialStatus(orderId, matId, newStatus) {
+    const o = ORDERS.find(x => x.id === orderId);
+    const list = getMaterials(o).map(m => {
+      if (m.id !== matId) return m;
+      if (IS_WORKSHOP && m.status === 'received') return m; // Atölye onayladığını geri alamaz
+      return {
+        ...m,
+        status: newStatus,
+        action_at: newStatus === 'pending' ? null : new Date().toISOString(),
+        action_by: newStatus === 'pending' ? null : (CURRENT_USER?.email || '')
+      };
+    });
+    const msg = newStatus === 'received' ? 'Teslim alındı olarak onaylandı.' : (newStatus === 'missing' ? 'Eksik / Gelmedi olarak bildirildi.' : 'Durum sıfırlandı.');
+    await saveMaterialsList(orderId, list, msg);
+  }
+
+  async function deleteMaterialItem(orderId, matId) {
+    if (IS_WORKSHOP) return;
+    if (!confirm('Bu malzeme satırını listeden silmek istiyor musunuz?')) return;
+    const o = ORDERS.find(x => x.id === orderId);
+    const list = getMaterials(o).filter(m => m.id !== matId);
+    await saveMaterialsList(orderId, list, 'Malzeme silindi.');
+  }
+
+  // CARI LINK COPY
+  async function copyCariLink(token) {
+    const url = `${location.origin}/cari.html?id=${encodeURIComponent(token)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Cari linki panoya kopyalandı!');
+    } catch {
+      prompt('Cari linkini kopyalayın:', url);
+    }
   }
 
   function highlightMissingSerials() {
@@ -958,6 +1190,11 @@
       if (missing.length) {
         highlightMissingSerials();
         return showToast(`Önce tüm garantili makinelerin (${missing.length} adet) seri numarasını girin!`);
+      }
+      const ms = getMaterialsStats(o);
+      if (ms.unconfirmed > 0) {
+        const ok = confirm(`Atölyenin teslim almadığı / eksik bildirdiği ${ms.unconfirmed} malzeme var.\nYine de durumu ${STATUS_MAP[status].label} yapmak istiyor musunuz?`);
+        if (!ok) return;
       }
     }
     const { error } = await sb.from('workshop_orders').update({ status }).eq('id', id);
@@ -1058,7 +1295,12 @@
       highlightMissingSerials();
       return showToast(`Garanti oluşturulamadı: ${missing.length} makinenin seri numarası boş!`);
     }
-    if (!confirm('Bu siparişteki tüm garantili makineler için bugünün tarihiyle Satış ve Garanti Belgeleri oluşturulsun mu?')) return;
+    const ms = getMaterialsStats(o);
+    let warnText = 'Bu siparişteki tüm garantili makineler için bugünün tarihiyle Satış ve Garanti Belgeleri oluşturulsun mu?';
+    if (ms.unconfirmed > 0) {
+      warnText = `⚠ DİKKAT: Atölyenin teslim almadığı / eksik bildirdiği ${ms.unconfirmed} malzeme var!\n\nYine de Satış ve Garanti Belgeleri oluşturulsun mu?`;
+    }
+    if (!confirm(warnText)) return;
     const { data, error } = await sb.rpc('convert_workshop_order_to_sale', { p_order_id: id });
     if (error) return showToast('Aktarım hatası: ' + error.message);
     showToast(`Oluşturuldu: ${data.sale_no} (${data.warranty_count} garanti)`);
@@ -1190,6 +1432,7 @@
   function closeModal(id) {
     document.getElementById(id).classList.remove('open');
     if (id === 'detail-modal') CURRENT_ORDER_ID = null;
+    if (id === 'materials-modal') CURRENT_MATERIALS_ORDER_ID = null;
   }
   function showToast(msg) {
     const t = document.getElementById('toast');
