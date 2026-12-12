@@ -318,7 +318,37 @@ tr:hover td{background:#f8fafc !important}
 .ship-field-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:3px}
 .ship-field-val{font-size:14px;font-weight:600;color:var(--text)}
 
+
+/* Precision UI: additive, scoped to admin; no print styles changed. */
+@media screen {
+  :root { --accent:#0899c7; --accent2:#087fa6; }
+  .main { min-width:0; }
+  .layout { grid-template-columns:224px minmax(0,1fr); }
+  .fbar > select,.fbar > input[type=date] { width:auto; min-width:128px; max-width:100%; }
+  .fbar > .sinput { width:auto; flex:1 1 220px; min-width:0; }
+  .fbar > input[type=text] { width:auto; flex:1 1 210px; min-width:0; }
+  .act { flex-wrap:wrap; }
+  .cari-link-action { background:#eaf7fb;color:#075e7c;border-color:#bce4f0;text-decoration:none; }
+  .cari-link-action:hover { background:#d9f1f8; }
+  .cari-link-missing { color:var(--muted);font-size:11px; }
+  .cari-link-panel {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#f0f9fc;border:1px solid #cce8f0;border-radius:10px;padding:14px 16px;margin:0 0 16px;}
+  .cari-link-panel small {display:block;color:var(--sub);margin-top:4px;line-height:1.45;}
+  @media (max-width:800px) {
+    .layout{display:block;} .sidebar{position:static;height:auto;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px;padding:10px;overflow:visible;}
+    .sidebar .sbrand{width:100%;padding:4px 8px;margin:0;border:0;} .sidebar .snav-lbl{display:none;}
+    .sidebar .nav-item{width:auto;min-height:40px;padding:8px 10px;flex:0 0 auto;} .sidebar .sfooter{width:100%;padding:6px 0 0;display:flex;align-items:center;gap:6px;}
+    .sidebar .suser{margin:0;flex:1;min-width:0;} .sidebar .logout-btn{width:auto;min-height:40px;}
+    .main{padding:16px 12px;} .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+    .stat-card{padding:12px;} .fbar>*{max-width:100%;} .fbar>select,.fbar>input[type=date]{flex:1 1 130px;}
+    .modal{padding:12px 8px;} .mcard{padding:20px 14px;min-width:0;}
+    .fgrid{grid-template-columns:minmax(0,1fr);} .login-box{width:min(380px,calc(100% - 24px));padding:28px 22px;}
+    .cari-link-panel .act{width:100%;} .cari-link-action{min-height:38px;}
+    .tbl-wrap{max-width:100%;overflow-x:auto;}
+  }
+}
+
 </style>
+<script src="garanti-arsiv.js"></script>
 </head>
 <body>
 
@@ -603,7 +633,7 @@ https://emkamachinery.com" style="resize:vertical;min-height:64px"></textarea></
       <div style="padding:20px 24px">
         <div style="margin-bottom:18px">
           <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);margin-bottom:10px">Tam Yedek</div>
-          <button class="btn btn-primary" onclick="exportFullJSON()" style="gap:8px">⬇️ Tam JSON Yedek Al</button>
+          <button id="precision-archive-btn" class="btn btn-primary" onclick="EMKAArchive.download(sb,this)">Dosyalarla ZIP Arşivi</button><p style="font-size:12px;margin:8px 0;color:var(--muted)">Garanti, satış, atölye ve mal kabul kayıtları ile erişilebilen belge/fotoğraf dosyaları. Hassas şirket verisi içerir; özel klasörde saklayın.</p><div id="precision-archive-status" role="status" style="font-size:12px;white-space:pre-wrap;margin-bottom:10px"></div><button class="btn btn-primary" onclick="exportFullJSON()" style="gap:8px">⬇️ Tam JSON Yedek Al</button>
           <div style="font-size:12px;color:var(--muted);margin-top:8px">Tüm tablolar tek dosyada: müşteriler, ürünler, satışlar, garantiler, servis kayıtları, belgeler, ayarlar ve diğerleri.</div>
         </div>
         <div style="border-top:1px solid var(--border);padding-top:16px;margin-bottom:16px">
@@ -1075,7 +1105,7 @@ https://emkamachinery.com" style="resize:vertical;min-height:64px"></textarea></
   </div>
 </div>
 
-<div style="position:fixed;right:10px;bottom:8px;z-index:9999;font-size:10px;color:#94a3b8;background:rgba(255,255,255,.85);padding:3px 7px;border-radius:6px;border:1px solid #e2e8f0">v2026.06-oturum-e</div>
+<div style="position:fixed;right:10px;bottom:8px;z-index:9999;font-size:10px;color:#94a3b8;background:rgba(255,255,255,.85);padding:3px 7px;border-radius:6px;border:1px solid #e2e8f0">v2026.12-cari-link</div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js">const COUNTRY_MAP={"US":"ABD","AF":"Afganistan","DE":"Almanya","AD":"Andorra","AO":"Angola","AG":"Antigua ve Barbuda","AR":"Arjantin","AL":"Arnavutluk","AU":"Avustralya","AT":"Avusturya","AZ":"Azerbaycan","BS":"Bahamalar","BH":"Bahreyn","BD":"Bangladeş","BB":"Barbados","BY":"Belarus","BZ":"Belize","BE":"Belçika","BJ":"Benin","BT":"Bhutan","AE":"Birleşik Arap Emirlikleri","BO":"Bolivya","BA":"Bosna Hersek","BW":"Botsvana","BR":"Brezilya","BN":"Brunei","BG":"Bulgaristan","BF":"Burkina Faso","BI":"Burundi","CV":"Cabo Verde","DZ":"Cezayir","DJ":"Cibuti","DK":"Danimarka","DO":"Dominik Cumhuriyeti","DM":"Dominika","TL":"Doğu Timor","EC":"Ekvador","GQ":"Ekvator Ginesi","SV":"El Salvador","ID":"Endonezya","ER":"Eritre","AM":"Ermenistan","EE":"Estonya","SZ":"Esvatini","ET":"Etiyopya","MA":"Fas","FJ":"Fiji","CI":"Fildişi Sahili","PH":"Filipinler","FI":"Finlandiya","FR":"Fransa","GA":"Gabon","GM":"Gambiya","GH":"Gana","GN":"Gine","GW":"Gine-Bissau","GD":"Grenada","GT":"Guatemala","GY":"Guyana","ZA":"Güney Afrika","KR":"Güney Kore","SS":"Güney Sudan","GE":"Gürcistan","HT":"Haiti","IN":"Hindistan","NL":"Hollanda","HN":"Honduras","HR":"Hırvatistan","IQ":"Irak","JM":"Jamaika","JP":"Japonya","KH":"Kamboçya","CM":"Kamerun","CA":"Kanada","ME":"Karadağ","QA":"Katar","KZ":"Kazakistan","KE":"Kenya","KI":"Kiribati","CO":"Kolombiya","KM":"Komorlar","CG":"Kongo","CD":"Kongo (DRC)","CR":"Kosta Rika","KW":"Kuveyt","KP":"Kuzey Kore","MK":"Kuzey Makedonya","CU":"Küba","CY":"Kıbrıs","KG":"Kırgızistan","LA":"Laos","LS":"Lesoto","LV":"Letonya","LR":"Liberya","LY":"Libya","LI":"Lihtenştayn","LT":"Litvanya","LB":"Lübnan","LU":"Lüksemburg","HU":"Macaristan","MG":"Madagaskar","MW":"Malavi","MV":"Maldivler","MY":"Malezya","ML":"Mali","MT":"Malta","MH":"Marşal Adaları","MU":"Mauritius","MX":"Meksika","FM":"Mikronezya","MD":"Moldova","MC":"Monako","MR":"Moritanya","MZ":"Mozambik","MN":"Moğolistan","MM":"Myanmar","EG":"Mısır","NA":"Namibya","NR":"Nauru","NP":"Nepal","NE":"Nijer","NG":"Nijerya","NI":"Nikaragua","NO":"Norveç","CF":"Orta Afrika Cumhuriyeti","PK":"Pakistan","PW":"Palau","PA":"Panama","PG":"Papua Yeni Gine","PY":"Paraguay","PE":"Peru","PL":"Polonya","PT":"Portekiz","RO":"Romanya","RW":"Ruanda","RU":"Rusya","KN":"Saint Kitts ve Nevis","LC":"Saint Lucia","VC":"Saint Vincent ve Grenadinler","WS":"Samoa","SM":"San Marino","SN":"Senegal","SC":"Seyşeller","SL":"Sierra Leone","SG":"Singapur","SK":"Slovakya","SI":"Slovenya","SB":"Solomon Adaları","SO":"Somali","LK":"Sri Lanka","SD":"Sudan","SR":"Surinam","SY":"Suriye","SA":"Suudi Arabistan","ST":"São Tomé ve Príncipe","RS":"Sırbistan","TJ":"Tacikistan","TZ":"Tanzanya","TH":"Tayland","TW":"Tayvan","TG":"Togo","TO":"Tonga","TT":"Trinidad ve Tobago","TN":"Tunus","TV":"Tuvalu","TR":"Türkiye","TM":"Türkmenistan","UG":"Uganda","UA":"Ukrayna","OM":"Umman","UY":"Uruguay","VU":"Vanuatu","VE":"Venezuela","VN":"Vietnam","YE":"Yemen","NZ":"Yeni Zelanda","GR":"Yunanistan","ZM":"Zambia","ZW":"Zimbabve","AX":"Åland Adaları","TD":"Çad","CZ":"Çekya","CN":"Çin","UZ":"Özbekistan","JO":"Ürdün","GB":"İngiltere","IR":"İran","IE":"İrlanda","ES":"İspanya","IL":"İsrail","SE":"İsveç","CH":"İsviçre","IT":"İtalya","IS":"İzlanda","CL":"Şili","OTHER":"Diğer"};
 </script>
@@ -1116,7 +1146,7 @@ async function saveSettings(){
 }
 
 // ═══ AUTH / BOOTSTRAP ═══
-const ADMIN_VERSION='v2026.06-oturum-e';
+const ADMIN_VERSION='v2026.12-cari-link';
 let ADMIN_BOOTED=false;
 
 function showLogin(){
@@ -1199,6 +1229,7 @@ function renderSales(){
       <button class="btn-xs bq" data-tip="QR Kodu" onclick="showOrderQR('${s.public_order_token}','${s.sale_no}')">QR</button>
       <button class="btn-xs bl" data-tip="Kopyala" onclick="navigator.clipboard.writeText('${ORDER_URL}${s.public_order_token}').then(()=>toast('Link kopyalandı','ok'))">Kopyala</button>
       <button class="btn-xs bv" data-tip="Detay" onclick="showSaleDetail('${s.id}')">Detay</button>
+      ${customerPortalActions(s.customer_id)}
       <button class="btn-xs be" data-tip="Duzenle" onclick="editSale('${s.id}')">✏️ Düzenle</button>
       ${s.status!=='cancelled'?`<button class='btn-xs bd' style='background:#fff8ec;color:#92400e;border-color:#fcd34d' data-tip='Iptal Et' onclick='cancelSale("${s.id}")'>İptal</button>`:''} <button class="btn-xs bd" data-tip="Kalici Sil" style="background:#fff1f2;color:#be123c;border-color:#fecdd3" onclick="hardDeleteSale('${s.id}')">Sil</button>
     </div></td>
@@ -1401,6 +1432,7 @@ async function saveSale(){try{
         <a href="${ORDER_URL}${orderToken}" target="_blank" class="sale-hdr-btn sale-hdr-btn-light" data-tip="Siparis Sayfasi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Sipariş Sayfası</a>
           <button class="sale-hdr-btn sale-hdr-btn-ghost" data-tip="QR Kodu" onclick="showOrderQR('${orderToken}','${saleNo}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/></svg> QR</button>
         <button class="btn btn-ghost" style="font-size:12px;padding:6px 14px" onclick="navigator.clipboard.writeText('${ORDER_URL}${orderToken}').then(()=>toast('Link kopyalandı','ok'))">🔗 Link Kopyala</button>
+        ${customerPortalActions(custId,true)}
       </div>
     </div>`;
   }
@@ -1595,6 +1627,7 @@ async function showSaleDetail(sid){
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a href="${ORDER_URL}${s.public_order_token}" target="_blank" class="btn btn-ghost" style="color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.2);font-size:12px;padding:6px 13px">🔗 Sipariş Sayfası</a>
         <button class="btn btn-ghost" style="color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.2);font-size:12px;padding:6px 13px" onclick="showOrderQR('${s.public_order_token}','${s.sale_no}')">QR</button>
+        ${customerPortalActions(s.customer_id,true)}
       </div>
     </div>
 
@@ -2425,6 +2458,7 @@ function actBtns(w){
     `<a href="${VERIFY}${w.public_token}" target="_blank" class="btn-xs bv" data-tip="Garanti Sayfasi">Goruntule</a>`,
     `<button class="btn-xs bq" data-tip="QR Kodu" onclick="showQR('${w.public_token}','${w.warranty_no||w.warranty_code}')">QR</button>`,
     `<button class="btn-xs bl" data-tip="Kopyala" onclick="cpLink('${w.public_token}')">Link</button>`,
+    customerPortalActions(w.customer_id),
     `<button class="btn-xs be" data-tip="Duzenle" onclick="editW('${w.id}')">Duzenle</button>`,
     `<button class="btn-xs bd" data-tip="Sil" onclick="delRec('warranties','${w.id}')">Sil</button>`,
   ].join(' ');
@@ -2505,7 +2539,7 @@ function viewWarranty(id){
   document.getElementById('wv-content').innerHTML=`
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap">
       <div><div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)">Garanti Belgesi</div><div style="font-size:20px;font-weight:800;font-family:'IBM Plex Mono',monospace;margin-top:2px">${esc(w.warranty_code)}</div></div>
-      <div style="display:flex;gap:7px;flex-wrap:wrap">${wBadge(w)}<button class="btn btn-ghost" style="font-size:12px;padding:5px 12px" onclick="showQR('${w.public_token}','${w.warranty_code}')">QR</button><button class="btn btn-ghost" style="font-size:12px;padding:5px 12px" onclick="cpLink('${w.public_token}')">🔗 Link</button><button class="btn btn-primary" style="font-size:12px;padding:5px 12px" onclick="closeModal('warranty-view');editW('${w.id}')">✏️ Düzenle</button></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">${wBadge(w)}<button class="btn btn-ghost" style="font-size:12px;padding:5px 12px" onclick="showQR('${w.public_token}','${w.warranty_code}')">QR</button><button class="btn btn-ghost" style="font-size:12px;padding:5px 12px" onclick="cpLink('${w.public_token}')">🔗 Link</button>${customerPortalActions(w.customer_id,true)}<button class="btn btn-primary" style="font-size:12px;padding:5px 12px" onclick="closeModal('warranty-view');editW('${w.id}')">✏️ Düzenle</button></div>
     </div>
     <div style="margin-bottom:14px">${itemsHtml}</div>
     <div class="wv-grid">
@@ -2532,7 +2566,7 @@ function renderC(q=''){
   document.getElementById('c-tbl').innerHTML=list.map(c=>{
     const wc=WS.filter(w=>w.customer_id===c.id).length;
     const wa=c.whatsapp?`<a href="https://wa.me/${c.whatsapp.replace(/\D/g,'')}" target="_blank" style="color:#25d366;font-size:11px;margin-left:4px">💬</a>`:'';
-    return`<tr><td><b>${esc(c.name||'-')}</b>${c.yetkili?`<br><span style="font-size:11px;color:var(--muted)">👤 ${esc(c.yetkili)}</span>`:''}</td><td>${esc(c.firma_adi||'-')}</td><td>${esc(c.phone||'-')}${wa}${c.email?`<br><span style="font-size:11px;color:var(--muted)">${esc(c.email)}</span>`:''}</td><td>${esc(c.city||'-')}${c.country?' · '+c.country:''}</td><td>${lm[c.dil_tercihi||'tr']||'-'}</td><td><span class="badge b-blue">${wc}</span></td><td><div class="act"><button class="btn-xs bv" onclick="showCustDetail('${c.id}')">👁 Detay</button><button class="btn-xs be" data-tip="Duzenle" onclick="editC('${c.id}')">✏️</button><button class="btn-xs bd" data-tip="Sil" onclick="delRec('customers','${c.id}')">🗑</button></div></td></tr>`;
+    return`<tr><td><b>${esc(c.name||'-')}</b>${c.yetkili?`<br><span style="font-size:11px;color:var(--muted)">👤 ${esc(c.yetkili)}</span>`:''}</td><td>${esc(c.firma_adi||'-')}</td><td>${esc(c.phone||'-')}${wa}${c.email?`<br><span style="font-size:11px;color:var(--muted)">${esc(c.email)}</span>`:''}</td><td>${esc(c.city||'-')}${c.country?' · '+c.country:''}</td><td>${lm[c.dil_tercihi||'tr']||'-'}</td><td><span class="badge b-blue">${wc}</span></td><td><div class="act"><button class="btn-xs bv" onclick="showCustDetail('${c.id}')">👁 Detay</button>${customerPortalActions(c.id,true)}<button class="btn-xs be" data-tip="Duzenle" onclick="editC('${c.id}')">✏️</button><button class="btn-xs bd" data-tip="Sil" onclick="delRec('customers','${c.id}')">🗑</button></div></td></tr>`;
   }).join('')||'<tr class="erow"><td colspan="7">Müşteri bulunamadı</td></tr>';
 }
 
@@ -2559,6 +2593,7 @@ function showCustDetail(cid){
       <div style="flex:1"><div class="cust-name">${esc(c.name||'-')}</div><div class="cust-meta">${c.firma_adi?esc(c.firma_adi)+' · ':''}${lm[c.dil_tercihi||'tr']||''}</div><div class="cust-chips">${chips}</div></div>
       <button class="btn btn-ghost" style="color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.2);font-size:12px;padding:6px 13px" onclick="editC('${c.id}')">✏️ Düzenle</button>
     </div>
+    <div class="cari-link-panel"><div><b>Müşteri garanti portalı</b><small>Bu müşterinin mevcut ve gelecekteki tüm garanti kayıtları için tek bağlantı.</small></div><div class="act">${customerPortalActions(c.id,true)}</div></div>
     ${c.notes?`<div class="card"><div class="card-hdr"><div class="card-title">📝 Notlar</div></div><div style="padding:14px 18px;font-size:13px;color:var(--sub);line-height:1.65">${esc(c.notes)}</div></div>`:''}
     <div class="card"><div class="card-hdr"><div class="card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Garanti Kayıtları (${cws.length})</div><button class="btn btn-primary" style="font-size:12px;padding:5px 12px" onclick="navigate('warranties');openModal('warranty')">+ Yeni</button></div><div class="tbl-wrap"><table><thead><tr><th>Kod</th><th>Ürün</th><th>Satış</th><th>Bitiş</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>${wRows}</tbody></table></div></div>
     <div class="card"><div class="card-hdr"><div class="card-title">🔧 Servis Geçmişi (${cSvcs.length})</div></div><div class="tbl-wrap"><table><thead><tr><th>Garanti</th><th>Tarih</th><th>Açıklama</th><th>Teknisyen</th><th>Durum</th></tr></thead><tbody>${sRows}</tbody></table></div></div>`;
@@ -2981,6 +3016,35 @@ async function delRec(table,id){
 }
 
 // ═══ QR & LINK ═══
+// Customer portal uses the same existing customers.public_token as atolye.html.
+// Never generate or rotate a token from this screen. No public certificate -> customer link.
+function customerPortalUrl(customerId){
+  const c=CS.find(row=>String(row.id)===String(customerId));
+  const token=typeof c?.public_token==='string'?c.public_token.trim():'';
+  return token ? 'https://garanti.emkakuyumculuk.com/cari.html?id='+encodeURIComponent(token) : '';
+}
+function customerPortalActions(customerId, full=false){
+  const url=customerPortalUrl(customerId);
+  if(!url) return '<span class="cari-link-missing" title="Mevcut müşteri bağlantısı bulunamadı">Cari link yok</span>';
+  // Escape the entire attribute (esc() only escapes text in the legacy admin).
+  const safe=url.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return `<button type="button" class="btn-xs cari-link-action" data-cari-copy="${safe}" title="Müşterinin tüm garanti kayıtlarının bağlantısını kopyala">Cari Linki Kopyala</button>`+
+    (full?` <a class="btn-xs cari-link-action" href="${safe}" target="_blank" rel="noopener noreferrer">Cari Sayfasını Aç</a>`:'');
+}
+document.addEventListener('click',async event=>{
+  const button=event.target.closest?.('button[data-cari-copy]');
+  if(!button)return;
+  const url=button.dataset.cariCopy;
+  try{
+    if(!navigator.clipboard?.writeText)throw new Error('clipboard unavailable');
+    await navigator.clipboard.writeText(url);
+    toast('Cari garanti linki kopyalandı','ok');
+  }catch(e){
+    // Manual fallback. No false success when clipboard permission is denied.
+    window.prompt('Cari garanti bağlantısını kopyalayın:',url);
+  }
+});
+
 function showQR(token,code){
   if(!token){toast('Token bulunamadı','err');return;}curQR=token;
   const url=VERIFY_URL+token;

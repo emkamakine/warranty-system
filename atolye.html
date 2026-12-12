@@ -403,6 +403,12 @@
       .container { padding: 12px; }
     }
   </style>
+
+<style id="precision-workshop-v2">
+:root{--primary:#0899c7;--bg:#f4f7fa;--shadow-sm:0 1px 2px rgba(15,23,42,.05)}
+.brand-badge,.mod-btn.active{background:#087fa6}.btn-primary:hover:not(:disabled){background:#087fa6}.container{max-width:1600px}.topbar{background:#122236;box-shadow:0 2px 8px #0f172a15}.table-wrap,.controls,.kpi-card{box-shadow:none}.table-wrap th{letter-spacing:.025em}.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #0899c7;outline-offset:2px}.precision-heading{margin:0 0 12px;font-size:21px;font-weight:750}.precision-alerts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.precision-alerts span{background:white;border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-size:13px}.precision-alerts b{color:#a45308}.precision-alerts button{min-height:36px}.serial-prog{font-size:12px}
+@media(max-width:760px){.topbar{position:static;padding:12px;gap:10px}.brand{width:100%}.module-switch{width:100%;display:flex}.mod-btn{flex:1;justify-content:center;white-space:normal;padding:10px 5px;min-height:44px}.top-actions{width:100%}.top-actions .btn{min-height:42px}.role-pill{font-size:11px}.controls,.control-right{width:100%;min-width:0}.search-input,.select-sm{width:100%;min-width:0;font-size:16px;min-height:44px}.view-switch{width:100%}.view-btn{flex:1;min-height:42px}.tabs-bar .tab{min-height:40px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-card{min-width:0}.modal{max-width:100%;width:100%;max-height:94dvh}.modal-body{min-width:0}.modal-foot{flex-wrap:wrap;gap:8px}.modal-foot .btn,.field input,.field select,.field textarea,.sp-input{min-height:44px;font-size:16px}.sr-header-bar{flex-wrap:wrap}.sr-header-bar>div{min-width:0;max-width:100%}.sr-header-bar .btn{min-height:44px;white-space:normal}.cards-grid{grid-template-columns:minmax(0,1fr)!important}.order-card{min-width:0}.item-row,.item-row.no-del{grid-template-columns:48px minmax(0,1fr)}.item-row input{min-width:0;max-width:100%}.modal-bg{padding:8px}.table-wrap{max-width:100%;overflow-x:auto}#content-area>.table-wrap,#sr-content-area>.table-wrap{border:0;background:none;overflow:visible}#content-area>.table-wrap table,#sr-content-area>.table-wrap table{width:100%;min-width:0;display:block}#content-area>.table-wrap thead,#sr-content-area>.table-wrap thead{display:none}#content-area>.table-wrap tbody,#sr-content-area>.table-wrap tbody{display:grid;gap:10px}#content-area>.table-wrap tr,#sr-content-area>.table-wrap tr{display:grid;grid-template-columns:minmax(0,1fr);background:white;border:1px solid var(--border);border-radius:12px;padding:10px}#content-area>.table-wrap td,#sr-content-area>.table-wrap td{display:block;min-width:0;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere;text-align:left!important;padding:8px 4px;border-bottom:1px solid #eef2f6}#content-area>.table-wrap td:last-child,#sr-content-area>.table-wrap td:last-child{border:0}#sr-content-area .btn{min-height:42px;white-space:normal}.precision-alerts span{flex:1 1 140px}}
+</style>
 </head>
 <body>
 
@@ -454,7 +460,7 @@
 
     <!-- MODULE 1: MÜŞTERİ SİPARİŞLERİ -->
     <main id="module-orders" class="container">
-      <div class="tabs-bar">
+      <h1 class="precision-heading">Müşteri Siparişleri</h1><div id="precision-order-alerts" class="precision-alerts" aria-live="polite"></div><div class="tabs-bar">
         <div class="tabs" id="main-tabs"></div>
         <div class="tabs" id="archive-tab-wrap"></div>
       </div>
@@ -1018,7 +1024,7 @@
     if (isNaN(dt)) return '';
     return `${String(dt.getDate()).padStart(2,'0')}.${String(dt.getMonth()+1).padStart(2,'0')} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
   }
-  function todayISO() { return new Date().toISOString().slice(0,10); }
+  function todayISO() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
@@ -1202,6 +1208,11 @@
 
   function renderOrders() {
     renderOrderTabs();
+    const active = ORDERS.filter(o => !o.is_archived && !['tamamlandi','iptal','gonderildi'].includes(o.status));
+    const due = active.filter(o=>o.delivery_date && o.delivery_date < todayISO()).length;
+    const serials = active.filter(o=>getMissingSerialItems(o).length).length;
+    const materials = active.filter(o=>getMaterialsStats(o).unconfirmed > 0).length;
+    document.getElementById('precision-order-alerts').innerHTML = `<span>Geciken teslim <b>${due}</b></span><span>Seri no eksik sipariş <b>${serials}</b></span><span>Malzeme kontrolü bekleyen <b>${materials}</b></span>`;
     const list = getFilteredOrders();
     const area = document.getElementById('content-area');
     if (!list.length) { area.innerHTML = `<div class="empty">Bu görünümde sipariş bulunamadı.</div>`; return; }
@@ -1584,11 +1595,15 @@
     showToast('Sipariş notu kaydedildi.');
     loadAll();
   }
+  let precisionItemWrites = 0;
   async function updateItem(itemId, patch) {
+    precisionItemWrites++;
+    try {
     const { error } = await sb.from('workshop_order_items').update(patch).eq('id', itemId);
     if (error) return showToast('Hata: ' + error.message);
     showToast('Kaydedildi.');
-    loadAll();
+    await loadAll();
+    } finally { precisionItemWrites--; }
   }
   async function toggleItemReady(itemId, checkboxEl) {
     const o = ORDERS.find(x => x.id === CURRENT_ORDER_ID);
@@ -1641,7 +1656,11 @@
     loadAll();
   }
   async function convertToWarranty(id) {
+    if (precisionItemWrites) return showToast('Seri numarası kaydediliyor. İşlem bitince tekrar deneyin.');
     const o = ORDERS.find(x => x.id === id);
+    if (!o || o.sale_id) return showToast('Sipariş bulunamadı veya zaten satışa bağlı.');
+    const serials=(o.items||[]).filter(i=>i.product && i.product.has_warranty!==false).map(i=>(i.serial_no||'').trim().toLocaleUpperCase('tr-TR')).filter(Boolean);
+    if(new Set(serials).size!==serials.length) return showToast('Aynı seri numarası birden fazla makinede kullanılmış. Kontrol edin.');
     const missing = getMissingSerialItems(o);
     if (missing.length) { highlightMissingSerials(); return showToast(`Garanti oluşturulamadı: ${missing.length} makinenin seri numarası boş!`); }
     const ms = getMaterialsStats(o);
@@ -1765,7 +1784,7 @@
     if (error) return showToast('Kayıt hatası: ' + error.message);
 
     const { error: iErr } = await sb.from('workshop_order_items').insert(itemsToInsert.map(x => ({ ...x, workshop_order_id: order.id })));
-    if (iErr) return showToast('Kalem hatası: ' + iErr.message);
+    if (iErr) { closeModal('new-modal'); await loadAll(); return showToast('Sipariş başlığı kaydedildi, kalemler eklenemedi. Mevcut siparişi açıp kontrol edin; yeniden sipariş oluşturmayın. ' + iErr.message); }
 
     showToast('Sipariş oluşturuldu.');
     closeModal('new-modal');
@@ -2702,6 +2721,19 @@
     window._tt = setTimeout(() => t.style.display = 'none', 3400);
   }
 
+  // Prevent repeat submissions in one tab; database RPC remains the authority.
+  const precisionBusy = new Set();
+  function precisionSingleFlight(name, fn) {
+    return async function(...args) {
+      if(precisionBusy.has(name)) { showToast('İşlem devam ediyor.'); return; }
+      precisionBusy.add(name);
+      try { return await fn.apply(this,args); }
+      finally { precisionBusy.delete(name); }
+    };
+  }
+  convertToWarranty = precisionSingleFlight('convert',convertToWarranty);
+  saveNewOrder = precisionSingleFlight('new-order',saveNewOrder);
+  commitExcelImport = precisionSingleFlight('excel',commitExcelImport);
   initAuth();
 </script>
 </body>
