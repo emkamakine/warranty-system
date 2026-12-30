@@ -347,6 +347,12 @@ tr:hover td{background:#f8fafc !important}
   }
 }
 
+#cat-sync-wrap[hidden]{display:none}
+.sort-head{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:3px 0;text-align:left}
+.sort-head span{font-size:13px;opacity:.65}
+th[aria-sort="ascending"] .sort-head,th[aria-sort="descending"] .sort-head{color:var(--primary,#087e9c)}
+th[aria-sort="ascending"] .sort-head span,th[aria-sort="descending"] .sort-head span{opacity:1}
+.sort-head:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 <script src="garanti-arsiv.js"></script>
 </head>
@@ -447,7 +453,7 @@ tr:hover td{background:#f8fafc !important}
       <button class="btn btn-ghost" style="font-size:11px;padding:5px 11px" onclick="clearWF()">× Temizle</button>
     </div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Garanti No</th><th>Seri No</th><th>Ürün</th><th>Müşteri</th><th>Tutar</th><th>Satış</th><th>Bitiş</th><th>Durum</th><th>İşlem</th></tr></thead>
+      <thead><tr><th>Garanti No</th><th data-sort-page="w" data-sort-key="serial" aria-sort="none"><button type="button" class="sort-head" onclick="toggleListSort('w','serial')">Seri No <span aria-hidden="true">↕</span></button></th><th>Ürün</th><th>Müşteri</th><th>Tutar</th><th data-sort-page="w" data-sort-key="sale_date" aria-sort="none"><button type="button" class="sort-head" onclick="toggleListSort('w','sale_date')">Satış <span aria-hidden="true">↕</span></button></th><th data-sort-page="w" data-sort-key="warranty_end" aria-sort="none"><button type="button" class="sort-head" onclick="toggleListSort('w','warranty_end')">Bitiş <span aria-hidden="true">↕</span></button></th><th>Durum</th><th>İşlem</th></tr></thead>
       <tbody id="w-tbl"><tr class="erow"><td colspan="8">Yükleniyor...</td></tr></tbody>
     </table></div>
   </div>
@@ -544,7 +550,7 @@ tr:hover td{background:#f8fafc !important}
       <button class="btn btn-ghost" style="font-size:11px;padding:5px 11px" onclick="clearSalesF()">× Temizle</button>
     </div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Satış No</th><th>Müşteri</th><th>Tarih</th><th>Ülke</th><th>Garanti Sayısı</th><th>İşlemler</th></tr></thead>
+      <thead><tr><th data-sort-page="sales" data-sort-key="sale_no" aria-sort="none"><button type="button" class="sort-head" onclick="toggleListSort('sales','sale_no')">Satış No <span aria-hidden="true">↕</span></button></th><th>Müşteri</th><th data-sort-page="sales" data-sort-key="sale_date" aria-sort="none"><button type="button" class="sort-head" onclick="toggleListSort('sales','sale_date')">Tarih <span aria-hidden="true">↕</span></button></th><th>Ülke</th><th>Garanti Sayısı</th><th>İşlemler</th></tr></thead>
       <tbody id="sales-tbl"><tr class="erow"><td colspan="6">Yükleniyor...</td></tr></tbody>
     </table></div>
   </div>
@@ -697,7 +703,7 @@ https://emkamachinery.com" style="resize:vertical;min-height:64px"></textarea></
           <div class="fg"><label>Ülke</label><input type="text" id="nc-country" value="TR"></div>
         </div>
       </div>
-      <div class="fg"><label>Garanti Süresi (ay)</label><input type="number" id="w-months" value="24" min="1" max="120" onchange="calcEnd()"></div>
+      <div class="fg"><label>Garanti Süresi (ay)</label><input type="number" id="w-months" value="24" min="1" max="120" onchange="calcEnd()" oninput="warrantyMonthsManual=true"></div>
       <div class="fg"><label>Garanti Başlangıç</label><input type="date" id="w-start"></div>
       <div class="fg full"><label>Garanti Bitiş</label><input type="date" id="w-end"></div>
       <div class="fg full">
@@ -760,7 +766,7 @@ https://emkamachinery.com" style="resize:vertical;min-height:64px"></textarea></
     <button class="mclose" onclick="closeModal('product')">✕</button>
     <div class="mtitle" id="p-modal-title">Yeni Ürün</div>
     <div class="fgrid">
-      <div class="fg"><label>Kategori</label><select id="p-cat"></select></div>
+      <div class="fg"><label>Kategori</label><select id="p-cat" onchange="if(!EID.product&&!productMonthsManual)useCategoryMonths()"></select></div>
       <div class="fg" style="justify-content:flex-end">
         <label>Durum</label>
         <div class="tgl-row"><label class="tgl"><input type="checkbox" id="p-active" checked><span class="tgl-sl"></span></label><span class="tgl-lbl">Aktif</span></div>
@@ -769,7 +775,7 @@ https://emkamachinery.com" style="resize:vertical;min-height:64px"></textarea></
       <div class="fg"><label>Ürün Adı (EN)</label><input type="text" id="p-en"></div>
       <div class="fg full"><label>Ürün Adı (AR)</label><input type="text" id="p-ar" dir="rtl"></div>
       <div class="fg"><label>Model</label><input type="text" id="p-model"></div>
-      <div class="fg"><label>Standart Garanti (ay)</label><input type="number" id="p-months" value="24" min="1"></div>
+      <div class="fg"><label>Standart Garanti (ay)</label><input type="number" id="p-months" value="24" min="1" max="120" oninput="productMonthsManual=true"><button type="button" class="btn btn-ghost" style="font-size:11px" onclick="useCategoryMonths()">Kategori varsayılanını kullan</button></div>
       <div class="fg full"><label>Açıklama (TR)</label><textarea id="p-desc"></textarea></div>
       <div class="fg full"><label>Teknik Servis Notu (iç — müşteriye görünmez)</label><textarea id="p-service-note"></textarea></div>
       <div class="fg full"><label>Garanti Şartları (TR)</label><textarea id="p-terms-tr" rows="3"></textarea></div>
@@ -840,6 +846,15 @@ https://emkamachinery.com" style="resize:vertical;min-height:64px"></textarea></
       <div class="fg full"><label>Kategori Adı (AR)</label><input type="text" id="cat-ar" dir="rtl"></div>
       <div class="fg"><label>Varsayılan Garanti (ay)</label><input type="number" id="cat-months" value="24" min="1" max="120"></div>
       <div class="fg"><label>Sıra No</label><input type="number" id="cat-ord" value="0"></div>
+      <div class="fg full" id="cat-sync-wrap" hidden>
+        <label for="cat-sync">Katalogdaki ürünlere uygula</label>
+        <select id="cat-sync">
+          <option value="matching">Önceki varsayılanla aynı süreli ürünleri güncelle</option>
+          <option value="all">Tüm ürünleri güncelle (özel süreler dahil)</option>
+          <option value="none">Sadece kategori varsayılanını değiştir</option>
+        </select>
+        <small style="color:var(--muted)">Farklı süreler özel ayar olabilir; geçmişte oluşturulan garanti kayıtları ve bitiş tarihleri değişmez. Önceden oluşan farklılıkları gidermek için tüm ürünleri seçin.</small>
+      </div>
       <div class="fg full">
         <label>Durum</label>
         <div class="tgl-row"><label class="tgl"><input type="checkbox" id="cat-active" checked><span class="tgl-sl"></span></label><span class="tgl-lbl">Aktif (katalogda görünür)</span></div>
@@ -1119,6 +1134,14 @@ let WS=[],CS=[],PS=[],CATS=[],SVCS=[],SALES=[],DOCS=[];
 let CUR_SALE_ID=null,CUR_SALE_WDOCS=[];
 let EID={warranty:null,customer:null,product:null,category:null,service:null,sale:null,document:null};
 let curQR='';
+let productMonthsManual=false;
+let warrantyMonthsManual=false;
+const validMonths=n=>Number.isInteger(Number(n))&&Number(n)>=1&&Number(n)<=120;
+function categoryMonths(id){const m=CATS.find(c=>String(c.id)===String(id))?.default_warranty_months;return validMonths(m)?Number(m):24;}
+function useCategoryMonths(){
+  document.getElementById('p-months').value=categoryMonths(document.getElementById('p-cat').value);
+  productMonthsManual=false;
+}
 
 // ═══ SETTINGS ═══
 async function loadSettings(){
@@ -1201,6 +1224,36 @@ async function doLogin(){
 }
 
 
+// ═══ LIST SORTING (display only; do not reorder source records) ═══
+const listSort={sales:{key:'sale_date',direction:-1},w:{key:null,direction:-1}};
+const listSortCollator=new Intl.Collator('tr',{numeric:true,sensitivity:'base'});
+function warrantySerial(w){return w.serial_no||w.warranty_items?.[0]?.serial_number||'';}
+function toggleListSort(page,key){
+  const state=listSort[page];
+  state.direction=state.key===key?-state.direction:(key==='serial'?1:-1);
+  state.key=key;
+  if(page==='sales')renderSales();else renderW();
+}
+function sortDisplayedRows(page,rows){
+  const {key,direction}=listSort[page];
+  document.querySelectorAll('[data-sort-page="'+page+'"]').forEach(th=>{
+    const active=th.dataset.sortKey===key;
+    th.setAttribute('aria-sort',active?(direction===1?'ascending':'descending'):'none');
+    th.querySelector('span').textContent=active?(direction===1?'↑':'↓'):'↕';
+  });
+  if(!key)return rows;
+  const value=r=>key==='serial'?warrantySerial(r):r[key];
+  const date=key==='sale_date'||key==='warranty_end';
+  return [...rows].sort((a,b)=>{
+    const av=value(a),bv=value(b);
+    const x=date?Date.parse(av):String(av??'').trim();
+    const y=date?Date.parse(bv):String(bv??'').trim();
+    const mx=date?!Number.isFinite(x):!x,my=date?!Number.isFinite(y):!y;
+    if(mx||my)return mx===my?0:mx?1:-1;
+    return direction*(date?x-y:listSortCollator.compare(x,y));
+  });
+}
+
 // ═══ SALES ═══
 function renderSales(){
   const q=(document.getElementById('sales-search')?.value||'').toLowerCase();
@@ -1216,7 +1269,7 @@ function renderSales(){
   if(lbl)lbl.textContent=`${list.length} / ${SALES.length} satış`;
   const wCount=id=>WS.filter(w=>w.sale_id===id).length;
   const ORDER_URL='https://garanti.emkakuyumculuk.com/order.html?id=';
-  document.getElementById('sales-tbl').innerHTML=list.map(s=>{
+  document.getElementById('sales-tbl').innerHTML=sortDisplayedRows('sales',list).map(s=>{
     const sc=CS.find(c=>c.id===s.customer_id)||{};
     return`<tr>
     <td><span class="mono" style="font-weight:700">${esc(s.sale_no||'-')}</span></td>
@@ -2474,7 +2527,7 @@ function wTr(w){
     :(items[0]?.product?.model||'');
   const multi=items.length>1?` <span style="font-size:10px;color:var(--muted)">+${items.length-1}</span>`:'';
   // Seri No: serial_no (yeni) → serial_number (eski) → -
-  const sno=w.serial_no||(items[0]?.serial_number)||'-';
+  const sno=warrantySerial(w)||'-';
   const prices=w.prices||[];
   const ph=prices.slice(0,2).map(p=>`<span class="cc ${(p.currency||'').toLowerCase()}">${p.currency} ${Number(p.amount||0).toLocaleString('tr-TR',{minimumFractionDigits:0})}</span>`).join(' ');
   const wno=w.warranty_no||w.warranty_code||'-';
@@ -2520,7 +2573,7 @@ function renderW(){
   });
   const lbl=document.getElementById('w-count-lbl');
   if(lbl)lbl.textContent=`${list.length} / ${WS.length} kayıt`;
-  document.getElementById('w-tbl').innerHTML=list.map(wTr).join('')||'<tr class="erow"><td colspan="8">Kayıt bulunamadı</td></tr>';
+  document.getElementById('w-tbl').innerHTML=sortDisplayedRows('w',list).map(wTr).join('')||'<tr class="erow"><td colspan="9">Kayıt bulunamadı</td></tr>';
 }
 function clearWF(){['w-search','w-f-status','w-f-cat','w-f-country','w-f-from','w-f-to'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});renderW();}
 
@@ -2683,7 +2736,7 @@ function openModal(name,keepEID=false){
     document.getElementById('w-modal-title').textContent='Yeni Garanti Kaydı';
     ['w-code','w-start','w-end','w-note'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('w-sdate').value=new Date().toISOString().split('T')[0];
-    document.getElementById('w-months').value=24;
+    warrantyMonthsManual=false;document.getElementById('w-months').value=24;
     document.getElementById('w-payment').value='';
     const settComp=document.getElementById('set-company')?.value||'EMKA Kuyumcu Malzeme ve Makinaları';
     document.getElementById('w-dealer').value=settComp;
@@ -2708,7 +2761,7 @@ function openModal(name,keepEID=false){
     ['p-photo-prev','p-doc-prev','p-manual-prev'].forEach(id=>document.getElementById(id).textContent='');
     const resetDocUi=(curId,uplId)=>{const c=document.getElementById(curId);const u=document.getElementById(uplId);if(c)c.style.display='none';if(u)u.style.display='block';};
     resetDocUi('p-doc-current','p-doc-upload');resetDocUi('p-manual-current','p-manual-upload');
-    document.getElementById('p-months').value=24;document.getElementById('p-active').checked=true;
+    productMonthsManual=false;document.getElementById('p-months').value=24;document.getElementById('p-active').checked=true;
     const pcat=document.getElementById('p-cat');pcat.innerHTML='<option value="">- Kategori -</option>';
     CATS.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name_tr;pcat.appendChild(o);});
   }
@@ -2716,6 +2769,7 @@ function openModal(name,keepEID=false){
     document.getElementById('cat-modal-title').textContent='Yeni Kategori';
     ['cat-tr','cat-en','cat-ar','cat-terms-tr'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('cat-months').value=24;
+    document.getElementById('cat-sync-wrap').hidden=!EID.category;document.getElementById('cat-sync').value='matching';
     document.getElementById('cat-active').checked=true;
     document.getElementById('cat-ord').value=0;
   }
@@ -2868,10 +2922,17 @@ function editSvc(id){
 }
 
 // ═══ DYNAMIC ROWS ═══
+function applyNewWarrantyProductMonths(){
+  if(EID.warranty||warrantyMonthsManual)return;
+  const products=[...document.querySelectorAll('#w-items-list .iprod')].map(el=>PS.find(p=>p.id===el.value)).filter(Boolean);
+  const values=[...new Set(products.map(p=>Number(p.warranty_months)||24))];
+  if(values.length===1){document.getElementById('w-months').value=values[0];calcEnd();}
+  else if(values.length>1)toast('Ürünlerin garanti süreleri farklı. Bu kayıt için ortak süreyi elle kontrol edin.','err');
+}
 function addItemRow(pid='',qty=1,serial=''){
   const div=document.createElement('div');div.className='item-row';
   const opts=PS.map(p=>`<option value="${p.id}"${p.id===pid?' selected':''}>${esc(p.name_tr||'')}${p.model?' ('+p.model+')':''}</option>`).join('');
-  div.innerHTML=`<select class="iprod"><option value="">- Ürün seçin -</option>${opts}</select><input type="number" class="iqty" value="${qty}" min="1" max="99" placeholder="Adet"><input type="text" class="iserial" value="${esc(serial)}" placeholder="Seri No"><button type="button" class="rm-btn" onclick="this.parentElement.remove()">✕</button>`;
+  div.innerHTML=`<select class="iprod" onchange="applyNewWarrantyProductMonths()"><option value="">- Ürün seçin -</option>${opts}</select><input type="number" class="iqty" value="${qty}" min="1" max="99" placeholder="Adet"><input type="text" class="iserial" value="${esc(serial)}" placeholder="Seri No"><button type="button" class="rm-btn" onclick="this.parentElement.remove();applyNewWarrantyProductMonths()">✕</button>`;
   document.getElementById('w-items-list').appendChild(div);
 }
 function addPriceRow(listId,curr='TRY',amt=''){
@@ -2930,6 +2991,7 @@ async function saveCustomer(){try{
   }catch(e){toast('JS Hatası: '+e.message,'err');console.error('saveCustomer',e);}}
 async function saveProduct(){try{
   const nameTr=document.getElementById('p-tr').value.trim();if(!nameTr)return toast('Ürün adı (TR) gerekli','err');
+  if(!validMonths(document.getElementById('p-months').value))return toast('Garanti süresi 1–120 ay olmalı','err');
   let photoUrl=document.getElementById('p-photo-url').value;
   const pf=document.getElementById('p-photo-file').files[0];
   if(pf){const path=`${Date.now()}.${pf.name.split('.').pop()}`;const {error}=await sb.storage.from('product-photos').upload(path,pf,{upsert:true});if(error)return toast('Fotoğraf yüklenemedi','err');photoUrl=sb.storage.from('product-photos').getPublicUrl(path).data.publicUrl;}
@@ -2944,20 +3006,52 @@ async function saveProduct(){try{
   if(error)return toast('Hata: '+error.message,'err');
   toast(EID.product?'Ürün güncellendi':'Ürün eklendi','ok');closeModal('product');await reloadAll();renderP();
   }catch(e){toast('JS Hatası: '+e.message,'err');console.error('saveProduct',e);}}
+let categorySaving=false;
 async function saveCategory(){
+  if(categorySaving)return;
   const tr=document.getElementById('cat-tr').value.trim();if(!tr)return toast('Türkçe isim gerekli','err');
+  const months=Number(document.getElementById('cat-months').value);
+  if(!validMonths(months))return toast('Garanti süresi 1–120 ay olmalı','err');
+  const id=EID.category;
+  const old=CATS.find(c=>c.id===id);
+  const mode=document.getElementById('cat-sync').value;
+  if(id&&!old)return toast('Kategori bulunamadı; sayfayı yenileyin','err');
+  const oldMonths=categoryMonths(id);
+  const sync=!!id&&(mode==='all'||(mode==='matching'&&oldMonths!==months));
+  if(sync&&mode==='all'&&!confirm('Bu kategorideki tüm ürünlerin garanti süresi '+months+' ay olacak. Özel süreler de değişecek. Mevcut garanti kayıtları değişmez. Devam edilsin mi?'))return;
   const catPayload={
     name_tr:tr,
     name_en:document.getElementById('cat-en').value.trim()||null,
     name_ar:document.getElementById('cat-ar').value.trim()||null,
     sort_order:parseInt(document.getElementById('cat-ord').value)||0,
-    default_warranty_months:parseInt(document.getElementById('cat-months').value)||24,
+    default_warranty_months:months,
     is_active:document.getElementById('cat-active').checked,
     default_terms_tr:document.getElementById('cat-terms-tr').value.trim()||null,
   };
-  const {error}=EID.category?await sb.from('categories').update(catPayload).eq('id',EID.category):await sb.from('categories').insert(catPayload);
-  if(error)return toast('Hata: '+error.message,'err');
-  toast(EID.category?'Güncellendi':'Eklendi','ok');closeModal('category');await reloadAll();renderCat();
+  categorySaving=true;
+  const btn=document.querySelector('#modal-category .btn-primary');if(btn)btn.disabled=true;
+  let saved=false;
+  try{
+    const {error}=id?await sb.from('categories').update(catPayload).eq('id',id):await sb.from('categories').insert(catPayload);
+    if(error)return toast('Hata: '+error.message,'err');
+    saved=true;
+    if(sync){
+      // Scope the write to products only. Never update sales, warranties or their links.
+      let query=sb.from('products').update({warranty_months:months}).eq('category_id',id);
+      if(mode==='matching')query=query.eq('warranty_months',oldMonths);
+      const expected=PS.filter(p=>p.category_id===id&&(mode==='all'||Number(p.warranty_months)===oldMonths)).map(p=>p.id);
+      const {data:updated,error:productError}=await query.select('id');
+      if(productError)throw new Error(productError.message);
+      if(!Array.isArray(updated)||expected.some(pid=>!updated.some(p=>p.id===pid)))throw new Error('Beklenen tüm ürün güncellemeleri doğrulanamadı');
+    }
+    closeModal('category');await reloadAll();renderCat();renderP();
+    toast(sync?'Kategori ve seçilen ürün süreleri güncellendi':id?'Güncellendi':'Eklendi','ok');
+  }catch(e){
+    if(saved){
+      closeModal('category');await reloadAll();renderCat();renderP();
+      toast('Kategori kaydedildi; ürün güncellemesi doğrulanamadı. Kategoriyi yeniden açıp ürün sürelerini kontrol edin: '+e.message,'err');
+    }else toast('Kategori kaydedilemedi: '+e.message,'err');
+  }finally{categorySaving=false;if(btn)btn.disabled=false;}
 }
 async function saveService(){try{
   const wid=document.getElementById('sr-warr').value;const desc=document.getElementById('sr-desc').value.trim();
