@@ -409,6 +409,90 @@
 .brand-badge,.mod-btn.active{background:#087fa6}.btn-primary:hover:not(:disabled){background:#087fa6}.container{max-width:1600px}.topbar{background:#122236;box-shadow:0 2px 8px #0f172a15}.table-wrap,.controls,.kpi-card{box-shadow:none}.table-wrap th{letter-spacing:.025em}.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #0899c7;outline-offset:2px}.precision-heading{margin:0 0 12px;font-size:21px;font-weight:750}.precision-alerts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.precision-alerts span{background:white;border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-size:13px}.precision-alerts b{color:#a45308}.precision-alerts button{min-height:36px}.serial-prog{font-size:12px}
 @media(max-width:760px){.topbar{position:static;padding:12px;gap:10px}.brand{width:100%}.module-switch{width:100%;display:flex}.mod-btn{flex:1;justify-content:center;white-space:normal;padding:10px 5px;min-height:44px}.top-actions{width:100%}.top-actions .btn{min-height:42px}.role-pill{font-size:11px}.controls,.control-right{width:100%;min-width:0}.search-input,.select-sm{width:100%;min-width:0;font-size:16px;min-height:44px}.view-switch{width:100%}.view-btn{flex:1;min-height:42px}.tabs-bar .tab{min-height:40px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-card{min-width:0}.modal{max-width:100%;width:100%;max-height:94dvh}.modal-body{min-width:0}.modal-foot{flex-wrap:wrap;gap:8px}.modal-foot .btn,.field input,.field select,.field textarea,.sp-input{min-height:44px;font-size:16px}.sr-header-bar{flex-wrap:wrap}.sr-header-bar>div{min-width:0;max-width:100%}.sr-header-bar .btn{min-height:44px;white-space:normal}.cards-grid{grid-template-columns:minmax(0,1fr)!important}.order-card{min-width:0}.item-row,.item-row.no-del{grid-template-columns:48px minmax(0,1fr)}.item-row input{min-width:0;max-width:100%}.modal-bg{padding:8px}.table-wrap{max-width:100%;overflow-x:auto}#content-area>.table-wrap,#sr-content-area>.table-wrap{border:0;background:none;overflow:visible}#content-area>.table-wrap table,#sr-content-area>.table-wrap table{width:100%;min-width:0;display:block}#content-area>.table-wrap thead,#sr-content-area>.table-wrap thead{display:none}#content-area>.table-wrap tbody,#sr-content-area>.table-wrap tbody{display:grid;gap:10px}#content-area>.table-wrap tr,#sr-content-area>.table-wrap tr{display:grid;grid-template-columns:minmax(0,1fr);background:white;border:1px solid var(--border);border-radius:12px;padding:10px}#content-area>.table-wrap td,#sr-content-area>.table-wrap td{display:block;min-width:0;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere;text-align:left!important;padding:8px 4px;border-bottom:1px solid #eef2f6}#content-area>.table-wrap td:last-child,#sr-content-area>.table-wrap td:last-child{border:0}#sr-content-area .btn{min-height:42px;white-space:normal}.precision-alerts span{flex:1 1 140px}}
 </style>
+<style id="emka-workshop-polish-v3">
+/* Scoped order-card hierarchy; status, notes and photos retain their original information. */
+#content-area .cards-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:15px}
+#content-area .order-card{position:relative;min-width:0;gap:12px;padding:17px 17px 14px;border:1px solid #dce4ec;border-radius:15px;background:#fff;box-shadow:0 2px 5px #142b4010;transition:border-color .16s,box-shadow .16s}
+#content-area .order-card:hover,#content-area .order-card:focus-visible{border-color:#82aabf;box-shadow:0 5px 17px #142b4012;outline:none}
+#content-area .card-head{align-items:flex-start;gap:12px;padding-bottom:10px;border-bottom:1px solid #edf1f5}
+#content-area .card-head>div{min-width:0;flex:1}
+#content-area .card-head .cust-name{font-size:15px;font-weight:750;line-height:1.35;color:#172e43;letter-spacing:.005em;overflow-wrap:anywhere}
+#content-area .card-head .st{flex:none;max-width:100%;font-size:11px;font-weight:650;letter-spacing:.01em;text-transform:none;border:1px solid transparent;padding:5px 8px;line-height:1.1}
+#content-area .card-head .st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+#content-area .card-head .st-beklemede{background:#fff8e7!important;color:#8b5906!important;border-color:#eeddb4}
+#content-area .card-head .st-hazirlaniyor{background:#f2eef9!important;color:#64508d!important;border-color:#e3d9f2}
+#content-area .card-head .st-hazir{background:#eaf4fc!important;color:#24618e!important;border-color:#d2e7f6}
+#content-area .card-head .st-gonderildi,#content-area .card-head .st-tamamlandi{background:#edf7f0!important;color:#246a45!important;border-color:#cce7d5}
+#content-area .card-head .st-iptal{background:#fdf0f0!important;color:#a13b3b!important;border-color:#f2d4d4}
+#content-area .card-meta{gap:5px 16px;color:#53677a;font-size:12px;font-weight:550}
+#content-area .card-updated{color:#788898;font-size:11px;margin-top:-8px}
+#content-area .order-card .note-banner{background:#fff8ed;border:1px solid #f0e4ce;border-left:3px solid #c99542;color:#705020;font-size:12px;font-weight:550;line-height:1.5;padding:9px 10px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
+#content-area .gallery-thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:7px;overflow:visible;padding:0}
+#content-area .g-thumb{min-width:0;gap:9px;background:#f7f9fb;border:1px solid #e3eaf0;border-radius:9px;padding:8px;align-items:center}
+#content-area .g-thumb img{width:42px;height:42px;object-fit:contain;background:#fff;flex:none}
+#content-area .g-thumb-placeholder{width:42px;height:42px;flex:none;display:grid;place-items:center;background:#eaf0f5;color:#74899a;font-size:10px;border-radius:6px}
+#content-area .g-thumb img[hidden],#content-area .g-thumb-placeholder[hidden]{display:none!important}
+#content-area .g-thumb-copy{min-width:0;font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+#content-area .g-thumb-name{font-size:11px;color:#62758a;margin-top:3px}
+#content-area .card-footer{margin-top:auto;padding-top:10px;border-top:1px solid #edf1f5;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#content-area .card-footer .serial-prog{color:#5c7083;font-size:11.5px;font-weight:650}
+@media(max-width:400px){#content-area .card-head{flex-wrap:wrap}#content-area .card-head>div{flex-basis:100%}}
+/* Supplier/date grouping is presentation-only; existing row actions and quantities unchanged. */
+.receipt-group-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 2px 12px;color:#637589;font-size:12px}
+.receipt-group-tools{display:flex;gap:6px;flex-wrap:wrap}
+.receipt-groups{display:grid;gap:9px;min-width:0}
+.receipt-group{background:#fff;border:1px solid #dce5ec;border-radius:12px;min-width:0;overflow:hidden}
+.receipt-group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:14px 16px;background:#fff}
+.receipt-group>summary::-webkit-details-marker{display:none}
+.receipt-group>summary:hover{background:#f7fafc}
+.receipt-group>summary:focus-visible{outline:2px solid #0899c7;outline-offset:-3px}
+.receipt-group[open]>summary{border-bottom:1px solid #e1e8ef;background:#f5f9fc}
+.receipt-group-title{display:flex;align-items:center;min-width:0;gap:11px}
+.receipt-chevron{width:9px;height:9px;border-right:2px solid #587084;border-bottom:2px solid #587084;transform:rotate(-45deg);flex:none;transition:transform .15s}
+.receipt-group[open] .receipt-chevron{transform:rotate(45deg) translateY(-2px)}
+.receipt-group-name{font-size:14px;font-weight:750;color:#19384e;overflow-wrap:anywhere}
+.receipt-group-date{font-size:12px;font-weight:500;color:#66798b;margin-top:3px}
+.receipt-group-counts{display:flex;gap:6px 10px;flex-wrap:wrap;justify-content:flex-end;align-items:center;color:#53677a;font-size:12px;text-align:right}
+.receipt-group-counts b{font-weight:700;color:#294457}
+.receipt-group-counts .group-warn{color:#925e11;background:#fff7e6;border:1px solid #eedbb8;border-radius:7px;padding:3px 7px}
+.receipt-group-counts .group-good{color:#286a48;background:#eef8f1;border:1px solid #d2ead9;border-radius:7px;padding:3px 7px}
+.receipt-group .table-wrap{border:0;border-radius:0;box-shadow:none;max-width:100%;overflow-x:auto}
+.receipt-group table{min-width:820px;table-layout:fixed}
+.receipt-group td{overflow-wrap:anywhere}
+.receipt-group td:last-child{white-space:normal!important}
+.receipt-group tbody tr:last-child td{border-bottom:0}
+@media(max-width:760px){
+ .receipt-group>summary{align-items:flex-start;flex-direction:column;gap:8px;padding:12px}
+ .receipt-group-counts{justify-content:flex-start;text-align:left;padding-left:20px}
+ .receipt-group .table-wrap{overflow:visible}
+ .receipt-group table{display:block;width:100%;min-width:0}
+ .receipt-group thead,.receipt-group colgroup{display:none}
+ .receipt-group tbody{display:grid;gap:8px;padding:8px}
+ .receipt-group tr{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid #e2e8ef;border-radius:10px;padding:8px}
+ .receipt-group td{display:block;min-width:0;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere;text-align:left!important;padding:7px 4px}
+ .receipt-group td:last-child{border:0}
+}
+/* Shared workshop notebook is independent from operational records. */
+#workshop-notes-tab{position:fixed;right:0;top:42%;z-index:35;display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px 7px;background:#f8fbfd;color:#294d65;border:1px solid #c8dbe7;border-right:0;border-radius:11px 0 0 11px;box-shadow:-2px 2px 9px #1d415510;cursor:pointer;font-size:12px;font-weight:700;writing-mode:vertical-rl}
+#workshop-notes-tab svg{width:17px;height:17px;writing-mode:horizontal-tb}
+#workshop-notes-panel{position:fixed;right:12px;top:78px;bottom:12px;width:min(340px,calc(100vw - 24px));z-index:40;display:flex;flex-direction:column;gap:12px;padding:17px;background:#fff;border:1px solid #dae6ee;border-radius:15px;box-shadow:0 12px 36px #12223622}
+#workshop-notes-tab[hidden],#workshop-notes-panel[hidden]{display:none!important}
+#workshop-notes-panel .notes-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#workshop-notes-panel .notes-head h2{font-size:16px;color:#19384e;margin:0}
+#workshop-notes-panel .notes-description{font-size:11.5px;color:#66798b;line-height:1.45}
+#workshop-notes-text{flex:1;min-height:90px;resize:none;border:1px solid #dce5ed;border-radius:10px;padding:12px;font:inherit;font-size:13px;line-height:1.65;color:#1e3447;background:#fafcfd;outline-color:#0899c7}
+#workshop-notes-status{min-height:16px;font-size:11.5px;color:#587084}
+#workshop-notes-status[data-error="true"]{color:#a13b3b}
+#workshop-notes-panel [hidden]{display:none!important}
+#workshop-notes-conflict{padding:10px;border:1px solid #e7c990;border-radius:9px;background:#fff8eb;font-size:12px;color:#73521e;display:grid;gap:7px}
+#workshop-notes-remote{width:100%;height:104px;max-height:20vh;resize:vertical;border:1px solid #e0d1b7;border-radius:6px;padding:8px;background:#fff;color:#25394b;font:inherit}
+#workshop-notes-conflict .notes-actions,#workshop-notes-controls{display:flex;gap:6px;flex-wrap:wrap}
+#workshop-notes-panel{overflow-y:auto}
+#workshop-notes-text:disabled{opacity:.75}
+#workshop-notes-legacy{white-space:normal;text-align:left}
+@media(min-width:1200px){#app.notes-open .container{margin-right:360px;max-width:calc(100% - 360px)}}
+@media(max-width:760px){#workshop-notes-panel{top:12px;bottom:12px}}
+</style>
 </head>
 <body>
 
@@ -521,6 +605,23 @@
 
       <div id="sr-content-area"></div>
     </main>
+    <button id="workshop-notes-tab" type="button" aria-controls="workshop-notes-panel" aria-expanded="false" onclick="toggleWorkshopNotes(true)" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Notlar
+    </button>
+    <aside id="workshop-notes-panel" aria-labelledby="workshop-notes-title" hidden>
+      <div class="notes-head"><h2 id="workshop-notes-title">Hızlı Notlar</h2><button class="btn btn-outline btn-sm" type="button" onclick="toggleWorkshopNotes(false)" aria-label="Not panelini daralt">Daralt</button></div>
+      <p class="notes-description">Ortak atölye notu • Yetkili şirket hesaplarıyla tüm cihazlarda aynı metin. Otomatik kaydedilir.</p>
+      <button id="workshop-notes-legacy" class="btn btn-outline btn-sm" type="button" hidden>Eski yerel notumu ortak metne ekle</button>
+      <textarea id="workshop-notes-text" aria-label="Ortak atölye notu" placeholder="Takip edilecek işleri, hatırlatmaları veya kısa notları yaz…" maxlength="20000" spellcheck="true" disabled></textarea>
+      <div id="workshop-notes-conflict" hidden>
+        <strong>Başka bir cihaz bu notu değiştirdi.</strong>
+        <span>Senin metnin yukarıda korunuyor. Aşağıdaki sunucu metniyle karşılaştırıp düzenleyebilirsin.</span>
+        <textarea id="workshop-notes-remote" aria-label="Sunucudaki güncel not" readonly></textarea>
+        <div class="notes-actions"><button id="workshop-notes-use-remote" type="button" class="btn btn-outline btn-sm">Sunucu notunu kullan</button><button id="workshop-notes-merge" type="button" class="btn btn-primary btn-sm">Birleştirdim, kaydet</button></div>
+      </div>
+      <div id="workshop-notes-controls"><button id="workshop-notes-save" type="button" class="btn btn-primary btn-sm" disabled>Kaydet</button><button id="workshop-notes-refresh" type="button" class="btn btn-outline btn-sm">Yenile</button></div>
+      <span id="workshop-notes-status" role="status">Ortak not yükleniyor…</span>
+    </aside>
   </div>
 
   <!-- ================= MÜŞTERİ SİPARİŞ MODALLARI (Dışa tıklayınca kapanmaz) ================= -->
@@ -932,7 +1033,10 @@
     onSignedIn(data.user);
   }
   async function doLogout() {
+    if(workshopNotes?.dirty&&!workshopNotes.conflict)await saveWorkshopNotes();
+    if(workshopNotes?.dirty&&!confirm("Ortak not henüz sunucuya kaydedilmedi. Çıkış yapılsın mı?"))return;
     await sb.auth.signOut();
+    if(workshopNotes){clearTimeout(workshopNotes.timer);clearInterval(workshopNotes.poll);workshopNotes=null;}
     location.reload();
   }
   function onSignedIn(user) {
@@ -943,10 +1047,165 @@
     document.getElementById('role-badge').textContent = IS_WORKSHOP ? 'Atölye / Usta' : 'Ofis / Admin';
     document.getElementById('btn-new-order').style.display = IS_WORKSHOP ? 'none' : 'inline-flex';
     document.getElementById('sr-office-actions').style.display = IS_WORKSHOP ? 'none' : 'flex';
+    initWorkshopNotes(user);
     updateViewButtons();
     switchModule(ACTIVE_MODULE, true);
     loadAll();
   }
+
+  // Independent shared notebook; a local draft is only a recovery copy, never the source of truth.
+  let workshopNotes = null;
+  const notesEl = id => document.getElementById('workshop-notes-'+id);
+  function notesStatus(message,error=false) {
+    notesEl('status').textContent=message;
+    notesEl('status').dataset.error=String(error);
+  }
+  function notesStore(state) {
+    try {
+      if(state.dirty) localStorage.setItem(state.draftKey,JSON.stringify({body:notesEl('text').value,revision:state.revision,legacyPending:state.legacyPending}));
+      else localStorage.removeItem(state.draftKey);
+      return true;
+    } catch { return false; }
+  }
+  function notesControls(state) {
+    notesEl('save').disabled=!state.dirty || state.saving || state.revision===null || !!state.conflict;
+    notesEl('conflict').hidden=!state.conflict;
+    if(state.conflict) notesEl('remote').value=state.conflict.body;
+    notesEl('legacy').hidden=!state.legacy || state.legacyPending || state.legacyImported || state.revision===null || !!state.conflict;
+  }
+  function notesValid(raw) {
+    return raw && typeof raw.body==='string' && raw.body.length<=40000 && Number.isSafeInteger(Number(raw.revision)) && Number(raw.revision)>=0 && raw.revision!==null && raw.revision!=='';
+  }
+  function notesSetRemote(state,remote) {
+    state.revision=Number(remote.revision);state.baseBody=remote.body;state.conflict=null;state.dirty=false;
+    notesEl('text').value=remote.body;notesEl('text').disabled=false;
+    if(state.legacyPending && state.legacy && remote.body.includes(state.legacy)) {
+      state.legacyImported=true;
+      try { localStorage.setItem(state.legacyDoneKey,'1'); } catch {}
+    }
+    state.legacyPending=false;
+    notesStore(state);notesControls(state);
+    const when=remote.updated_at?new Date(remote.updated_at):null;
+    notesStatus('Ortak not güncel'+(when&&!isNaN(when)?' · '+when.toLocaleString('tr-TR'):'')+'.');
+  }
+  function notesSchedule(state,delay=850) {
+    clearTimeout(state.timer);
+    if(state.dirty&&!state.conflict&&state.revision!==null) state.timer=setTimeout(()=>saveWorkshopNotes(state),delay);
+  }
+  function notesApplyRemote(state,remote) {
+    if(!notesValid(remote)) throw new Error('Geçersiz ortak not yanıtı.');
+    if(!state.dirty || notesEl('text').value===remote.body) {notesSetRemote(state,remote);return;}
+    if(Number(remote.revision)!==state.revision) {
+      clearTimeout(state.timer);state.conflict=remote;notesControls(state);
+      notesStatus('Sürüm çakışması: metnin korunuyor. Karar vermeden ortak nota yazılmayacak.',true);
+    } else {
+      state.baseBody=remote.body;
+      notesEl('text').disabled=false;
+      notesControls(state);notesSchedule(state);
+    }
+  }
+  async function refreshWorkshopNotes(state=workshopNotes) {
+    if(!state||state!==workshopNotes||state.loading||state.saving)return;
+    state.loading=true;
+    try {
+      const {data,error}=await sb.from('emka_workshop_shared_notes').select('body,revision,updated_at').eq('id',1).single();
+      if(state!==workshopNotes)return;
+      if(error||!data)throw error||new Error('Not kaydı bulunamadı.');
+      // A read may have started before the first local keystroke; never replace a dirty editor.
+      notesApplyRemote(state,data);
+    } catch(e) {
+      if(state!==workshopNotes)return;
+      notesStatus(state.dirty?'Ortak nota ulaşılamıyor. Taslak korunuyor; bağlantı gelince tekrar denenecek.':'Ortak not yüklenemedi. Bağlantı, şirket hesabı veya SQL kurulumu kontrol edilmeli.',true);
+    } finally {state.loading=false;}
+  }
+  async function saveWorkshopNotes(state=workshopNotes) {
+    if(!state||state!==workshopNotes||!state.dirty||state.saving||state.loading||state.conflict||state.revision===null)return;
+    clearTimeout(state.timer);
+    const body=notesEl('text').value,revision=state.revision;
+    state.saving=true;notesControls(state);notesStatus('Ortak not kaydediliyor…');
+    try {
+      const {data,error}=await sb.rpc('emka_save_workshop_notes',{p_body:body,p_expected_revision:revision});
+      if(state!==workshopNotes)return;
+      if(error||!data||!notesValid(data.note))throw error||new Error('Geçersiz kayıt yanıtı.');
+      if(data.ok===true) {
+        state.revision=Number(data.note.revision);state.baseBody=data.note.body;state.conflict=null;
+        if(notesEl('text').value===data.note.body) notesSetRemote(state,data.note);
+        else {state.dirty=true;notesStore(state);notesStatus('Yeni değişiklikler kaydedilecek…');}
+      } else if(data.conflict===true) {
+        notesApplyRemote(state,data.note);
+      } else throw new Error('Ortak not kaydedilemedi.');
+    } catch(e) {
+      if(state!==workshopNotes)return;
+      const stored=notesStore(state);
+      notesStatus(stored?'Kaydedilemedi. Yerel taslak korunuyor; bağlantı gelince tekrar denenecek.':'Kaydedilemedi ve yerel depolama kullanılamıyor. Metni kopyalamadan sayfayı kapatmayın.',true);
+    } finally {
+      state.saving=false;
+      if(state===workshopNotes) {
+        notesControls(state);
+        if(state.dirty&&!state.conflict&&state.revision!==revision)notesSchedule(state);
+      }
+    }
+  }
+  function initWorkshopNotes(user) {
+    const identity=user?.id||user?.email;
+    if(!identity)return;
+    if(workshopNotes){clearTimeout(workshopNotes.timer);clearInterval(workshopNotes.poll);}
+    const legacyKey='emka_workshop_personal_notes_v1:'+String(identity);
+    const state={draftKey:'emka_workshop_shared_draft_v1:'+String(identity),legacyDoneKey:legacyKey+':imported',revision:null,baseBody:null,dirty:false,conflict:null,loading:false,saving:false,legacy:'',legacyPending:false,legacyImported:false};
+    workshopNotes=state;
+    const text=notesEl('text');text.value='';text.disabled=true;
+    try {
+      state.legacy=localStorage.getItem(legacyKey)||'';
+      state.legacyImported=localStorage.getItem(state.legacyDoneKey)==='1';
+      const draft=JSON.parse(localStorage.getItem(state.draftKey)||'null');
+      if(notesValid(draft)) {state.revision=Number(draft.revision);state.dirty=true;state.legacyPending=!!draft.legacyPending;text.value=draft.body;text.disabled=false;}
+    } catch {}
+    text.oninput=()=>{
+      if(state!==workshopNotes||state.revision===null)return;
+      state.dirty=true;
+      const stored=notesStore(state);notesControls(state);
+      notesStatus(stored?(state.conflict?'Çakışma var; metnin korunuyor.':'Kaydedilmeyi bekliyor…'):'Yerel taslak kaydedilemedi; sayfayı kapatmayın.',!stored||!!state.conflict);
+      notesSchedule(state);
+    };
+    notesEl('legacy').onclick=()=>{
+      if(!state.legacy||state.legacyImported||state.legacyPending||state.revision===null||state.conflict)return;
+      const joined=[text.value,state.legacy].filter(Boolean).join('\n\n');
+      if(joined.length>20000){notesStatus('Eski notla birlikte 20.000 karakter sınırı aşılıyor. Metni kısaltın.',true);return;}
+      state.legacyPending=true;text.value=joined;text.oninput();
+    };
+    notesEl('save').onclick=()=>saveWorkshopNotes(state);
+    notesEl('refresh').onclick=()=>refreshWorkshopNotes(state);
+    notesEl('use-remote').onclick=()=>{
+      if(state.conflict&&confirm('Bu cihazdaki kaydedilmemiş metin yerine sunucu notu yüklensin mi?'))notesSetRemote(state,state.conflict);
+    };
+    notesEl('merge').onclick=()=>{
+      if(!state.conflict||!confirm('Yukarıdaki düzenlediğiniz metin ortak nota yazılacak. Sunucudaki metni kontrol ettiniz mi?'))return;
+      state.revision=Number(state.conflict.revision);state.baseBody=state.conflict.body;state.conflict=null;state.dirty=true;
+      notesStore(state);notesControls(state);saveWorkshopNotes(state);
+    };
+    notesControls(state);notesEl('tab').hidden=false;
+    notesStatus(state.dirty?'Yerel taslak bulundu; ortak sürüm kontrol ediliyor…':'Ortak not yükleniyor…');
+    // No network until the user opens the panel. Poll only while open or a draft needs retry.
+    state.poll=setInterval(()=>{if(!notesEl('panel').hidden||state.dirty)refreshWorkshopNotes(state);},5000);
+    toggleWorkshopNotes(false,false);
+    if(state.dirty)refreshWorkshopNotes(state);
+  }
+  function toggleWorkshopNotes(open,focus=true) {
+    if(!workshopNotes)return;
+    const panel=notesEl('panel'),tab=notesEl('tab');
+    panel.hidden=!open;tab.hidden=open;tab.setAttribute('aria-expanded',String(open));
+    document.getElementById('app').classList.toggle('notes-open',open);
+    if(open) refreshWorkshopNotes();
+    else if(focus&&workshopNotes.dirty&&!workshopNotes.conflict)saveWorkshopNotes();
+    if(focus)(open?(notesEl('text').disabled?notesEl('refresh'):notesEl('text')):tab).focus();
+  }
+  window.addEventListener('focus',()=>{if(workshopNotes&&!notesEl('panel').hidden)refreshWorkshopNotes();});
+  window.addEventListener('online',()=>{if(workshopNotes&&(!notesEl('panel').hidden||workshopNotes.dirty))refreshWorkshopNotes();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&workshopNotes&&(!notesEl('panel').hidden||workshopNotes.dirty))refreshWorkshopNotes();});
+  window.addEventListener('beforeunload',e=>{if(workshopNotes?.dirty){e.preventDefault();e.returnValue='';}});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && !notesEl('panel').hidden && !document.querySelector('.modal-bg.open'))toggleWorkshopNotes(false);
+  });
 
   function switchModule(mod, skipRender = false) {
     ACTIVE_MODULE = mod;
@@ -1273,7 +1532,7 @@
         const prog = getSerialProgress(o.items);
         const cancelled = isSaleCancelled(o);
         return `
-          <div class="order-card" onclick="openDetail('${o.id}')">
+          <div class="order-card" role="button" tabindex="0" onclick="openDetail('${o.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${o.id}')}">
             <div class="card-head">
               <div>
                 <div class="cust-name">${esc(getCustomerName(o))}</div>
@@ -1281,21 +1540,21 @@
                   ? `<div class="sale-cancelled-pill">⚠ Satış İptal Edildi (${esc(o.sale.sale_no)})</div>`
                   : `<div class="date-sub" style="color:#15803d;font-weight:700;">✓ Garanti: ${esc(o.sale.sale_no)}</div>`) : ''}
               </div>
-              <span class="st ${st.cls}">${st.label}</span>
+              <span class="st ${st.cls}">${esc(st.label.charAt(0)+st.label.slice(1).toLocaleLowerCase('tr'))}</span>
             </div>
             <div class="card-meta">
               <span>Sipariş: ${fmtDate(o.order_date)}</span>
               <span>Teslim: ${fmtDate(o.delivery_date)}</span>
               ${getDueBadgeHtml(o)}
             </div>
-            <div class="date-sub">Güncelleme: ${fmtDateTime(o.updated_at)}</div>
+            <div class="date-sub card-updated">Güncelleme: ${fmtDateTime(o.updated_at)}</div>
             ${o.order_note ? `<div class="note-banner">${esc(o.order_note)}</div>` : ''}
             ${VIEW_MODE === 'gallery' ? `
               <div class="gallery-thumbs">
                 ${groups.map(g => `
                   <div class="g-thumb">
-                    <img src="${esc(g.photo || 'https://placehold.co/80x80?text=EMKA')}" />
-                    <div style="font-size:12px;"><b>${g.count}x ${esc(g.code)}</b><div style="color:#64748b;font-size:11px;">${esc(g.name.slice(0,22))}</div></div>
+                    ${g.photo ? `<img src="${esc(g.photo)}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false" /><span class="g-thumb-placeholder" hidden>Foto yok</span>` : '<span class="g-thumb-placeholder">Foto yok</span>'}
+                    <div class="g-thumb-copy"><b>${g.count}× ${esc(g.code)}</b><div class="g-thumb-name">${esc(g.name)}</div></div>
                   </div>
                 `).join('')}
               </div>
@@ -1304,7 +1563,7 @@
                 ${groups.map(g => `<span class="chip"><b>${g.count}x ${esc(g.code)}</b> ${esc(g.name.slice(0,24))}</span>`).join('')}
               </div>
             `}
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div class="card-footer">
               ${prog ? `<div class="serial-prog" style="margin:0;">${prog}</div>` : '<span></span>'}
               ${getMaterialsBadgeHtml(o)}
             </div>
@@ -1912,6 +2171,20 @@
     return list;
   }
 
+  // Group by stable supplier identity and exact source date, in the existing filtered/sorted order.
+  const expandedReceiptGroups=new Set();
+  function groupSupplierReceipts(list) {
+    const groups=new Map();
+    for(const r of list){
+      const name=r.supplier?.name||'Tedarikçi';
+      const date=r.source_date||'';
+      const key=JSON.stringify([r.supplier_id??r.supplier?.id??name,date]);
+      if(!groups.has(key))groups.set(key,{key,name,date,rows:[]});
+      groups.get(key).rows.push(r);
+    }
+    return [...groups.values()];
+  }
+
   function renderSuppliers() {
     renderSupplierKpis();
     const list = getFilteredReceipts();
@@ -1932,12 +2205,11 @@
       return;
     }
 
-    area.innerHTML = `
+    const renderTable = rows => `
       <div class="table-wrap">
-        <table>
+        <table><colgroup><col style="width:24%"><col style="width:17%"><col style="width:23%"><col style="width:13%"><col style="width:23%"></colgroup>
           <thead>
             <tr>
-              <th>Tarih & Tedarikçi (Cari)</th>
               <th>Ürün / Makine Adı</th>
               <th>Adet Dağılımı</th>
               <th>Durum & Uyarılar</th>
@@ -1946,7 +2218,7 @@
             </tr>
           </thead>
           <tbody>
-            ${list.map(r => {
+            ${rows.map(r => {
               const c = getReceiptCalc(r);
               const pctOk = c.ordered ? Math.min(100, (c.received / c.ordered) * 100) : 0;
               const pctEx = c.ordered ? Math.min(100 - pctOk, (c.exchange / c.ordered) * 100) : 0;
@@ -1968,10 +2240,6 @@
 
               return `
                 <tr>
-                  <td style="white-space:nowrap;">
-                    <div style="font-weight:800;color:var(--navy);">${esc(r.supplier?.name || 'Tedarikçi')}</div>
-                    <div class="date-sub">Tarih: ${fmtDate(r.source_date)}</div>
-                  </td>
                   <td>
                     <div style="font-weight:700;font-size:13.5px;color:#0f172a;">${esc(r.product_name)}</div>
                     <div class="date-sub">Son işlem: ${fmtDateTime(r.updated_at)}</div>
@@ -2013,6 +2281,32 @@
           </tbody>
         </table>
       </div>`;
+    const groups=groupSupplierReceipts(list);
+    const searching=!!document.getElementById('sr-search')?.value.trim();
+    area.innerHTML=`<div class="receipt-group-toolbar"><span><b>${groups.length}</b> tedarikçi / tarih grubu · ${list.length} ürün satırı</span>
+      <div class="receipt-group-tools"><button class="btn btn-outline btn-sm" type="button" id="receipt-expand-all">Tümünü Genişlet</button><button class="btn btn-outline btn-sm" type="button" id="receipt-collapse-all">Tümünü Daralt</button></div></div>
+      <div class="receipt-groups">${groups.map(g=>{
+        const total=g.rows.reduce((t,r)=>{const c=getReceiptCalc(r);for(const k of Object.keys(t))t[k]+=c[k];return t;},{ordered:0,received:0,pending:0,exchange:0,returned:0});
+        return `<details class="receipt-group" data-group-key="${esc(g.key)}" ${searching||expandedReceiptGroups.has(g.key)?'open':''}>
+          <summary><div class="receipt-group-title"><span class="receipt-chevron" aria-hidden="true"></span><div><div class="receipt-group-name">${esc(g.name)}</div><div class="receipt-group-date">${esc(fmtDate(g.date))} · ${g.rows.length} ürün satırı</div></div></div>
+          <div class="receipt-group-counts"><span><b>${fmtNum(total.received)} / ${fmtNum(total.ordered)}</b> adet</span>
+          ${total.pending? `<span class="group-warn">Kalan: ${fmtNum(total.pending)}</span>`:''}
+          ${total.exchange? `<span class="group-warn">Değişimde: ${fmtNum(total.exchange)}</span>`:''}
+          ${total.returned? `<span class="group-warn">İade: ${fmtNum(total.returned)}</span>`:''}
+          ${!total.pending&&!total.exchange?'<span class="group-good">Açık kalan yok</span>':''}</div></summary>
+          ${renderTable(g.rows)}
+        </details>`;
+      }).join('')}</div>`;
+    const details=[...area.querySelectorAll('.receipt-group')];
+    details.forEach(el=>el.querySelector('summary').addEventListener('click',()=>{
+      if(el.open)expandedReceiptGroups.delete(el.dataset.groupKey);else expandedReceiptGroups.add(el.dataset.groupKey);
+    }));
+    const setAll=open=>details.forEach(el=>{
+      el.open=open;
+      if(open)expandedReceiptGroups.add(el.dataset.groupKey);else expandedReceiptGroups.delete(el.dataset.groupKey);
+    });
+    document.getElementById('receipt-expand-all').onclick=()=>setAll(true);
+    document.getElementById('receipt-collapse-all').onclick=()=>setAll(false);
   }
 
   // QUICK ACTIONS ON RECEIPTS
